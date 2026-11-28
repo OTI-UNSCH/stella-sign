@@ -1418,6 +1418,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "sign-application"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "hex",
+ "sha2 0.10.9",
+ "sign-domain",
+ "sign-pades",
+ "sign-pkcs12",
+ "sign-stamp",
+ "sign-x509",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "sign-domain"
 version = "0.1.0"
 dependencies = [
