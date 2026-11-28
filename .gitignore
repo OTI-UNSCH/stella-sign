@@ -1,1 +1,61 @@
+# --- Sistema operativo ---
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+desktop.ini
+
+# --- Credenciales y secretos ---
+# Contienen client_secret, certificados y claves: NUNCA subir
+docs/aAuthorization.json
+docs/credentials.json
+*Authorization.json
+credentials*.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+
+# --- Binarios / artefactos de build ---
+*.war
+*.jar
+*.ear
+*.class
+target/
+build/
+dist/
+out/
+
+# --- Dependencias ---
+node_modules/
+vendor/
+.venv/
+venv/
+__pycache__/
+
+# --- Logs y temporales ---
+*.log
+logs/
+tmp/
+*.tmp
+*.swp
+*~
+
+# --- IDEs / editores ---
+.idea/
+.vscode/
+*.iml
+.project
+.classpath
+.settings/
+
+# --- Claude Code (config local) ---
+.claude/settings.local.json
