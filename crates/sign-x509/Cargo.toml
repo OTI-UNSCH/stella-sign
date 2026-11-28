@@ -1,0 +1,24 @@
+[package]
+name = "sign-x509"
+description = "X.509 sin I/O: parseo, RFC 4514 como cryptography, DNI, filtros de firma y TSL de INDECOPI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sign-domain.workspace = true
+x509-cert.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+rsa.workspace = true
+p256.workspace = true
+p384.workspace = true
+base64.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
