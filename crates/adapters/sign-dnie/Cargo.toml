@@ -1,0 +1,29 @@
+[package]
+name = "sign-dnie"
+description = "Outbound: DNIe peruano por PC/SC (lectura del certificado y firma por APDU)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sign-domain.workspace = true
+sign-x509.workspace = true
+pcsc.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+rsa = { workspace = true, optional = true }
+
+[features]
+# Simulated card for other crates' tests.
+test-util = ["dep:rsa"]
+
+[dev-dependencies]
+sign-dnie = { path = ".", features = ["test-util"] }
+rsa.workspace = true
+sha2.workspace = true
+base64.workspace = true
+
+[lints]
+workspace = true
