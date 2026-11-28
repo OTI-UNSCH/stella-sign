@@ -1,0 +1,88 @@
+# stella-sign agent (runs on each PC): built-in defaults and reference of every key.
+#
+# Same precedence as the server, with files named agent*.toml. The config directory defaults to
+# the user's one (macOS: ~/Library/Application Support/stella-sign, Linux: ~/.config/stella-sign,
+# Windows: %APPDATA%\stella-sign) unless STELLA_CONFIG_DIR is set.
+
+[agent]
+# Loopback only: the agent never listens on the network.
+host = "127.0.0.1"
+port = 8765
+# Web pages allowed to use the agent (exact scheme://host[:port]).
+# Env: STELLA__AGENT__ALLOWED_ORIGINS=https://intranet.unsch.edu.pe,https://sga.unsch.edu.pe
+allowed_origins = []
+# Ask the user in a native dialog before a web page signs.
+confirm_signing = true
+# Certificate sources.
+dnie = true
+# macOS Keychain / Windows certificate store (MY).
+os_store = true
+request_timeout_secs = 300
+
+[signing]
+organization = "Universidad Nacional de San Cristóbal de Huamanga"
+place = "Ayacucho, Perú"
+contact_info = ""
+tsa_url = ""
+ltv = true
+tsl_url = "http://iofe.indecopi.gob.pe/TSL/tsl-pe.xml"
+validation_online = true
+trust_anchors = []
+max_document_mb = 50
+# Batch signing (POST /v1/sign/batch): most documents and total size per request.
+max_batch_documents = 100
+max_batch_mb = 200
+default_certificate = ""
+
+[stamp]
+# Visible signature: logo on the left, text on the right.
+# Logo: "builtin" (UNSCH logo embedded), "none" or a PNG path. Requests may send their own
+# (`logo` part) or turn it off (`"logo": false`).
+logo = "builtin"
+# Default font id (GET /v1/fonts): liberation-sans, liberation-serif, dejavu-sans-condensed, roboto, agency-fb,
+# or one from fonts_dir. Requests choose with `"font"`.
+font = "liberation-sans"
+# pt (4–16); requests may override with `"font_size"`.
+font_size = 6.5
+# Stamp width in pt (80–400); the height follows the text.
+width = 190
+# Page for requests without `placements`: "first", "last" or a number. The stamp goes to the
+# next free slot (bottom right first, never over another signature).
+default_page = "last"
+# Extra TrueType fonts: Name-Regular.ttf (or Name.ttf) + optional Name-Bold.ttf → id "name".
+fonts_dir = ""
+
+[watermark]
+enabled = true
+default = false
+image = "builtin"
+opacity = 0.08
+scale = 0.6
+layer = "over"
+
+[audit]
+# "" = <data dir>/audit/signatures.jsonl; "none" = only the logs.
+path = ""
+
+[telemetry]
+service_name = ""
+environment = "desktop"
+
+# Spans kept for traces (and trace ids in logs/audit), independent of the log level.
+trace_level = "info"
+
+[telemetry.log]
+level = "info"
+format = "compact"
+source_location = false
+
+[telemetry.otlp]
+enabled = false
+endpoint = ""
+protocol = "grpc"
+traces = true
+metrics = true
+logs = true
+sample_ratio = 1.0
+timeout_secs = 10
+metrics_interval_secs = 60
