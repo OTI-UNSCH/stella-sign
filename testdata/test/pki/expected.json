@@ -1,0 +1,359 @@
+{
+  "apple-dev": {
+    "dnie": {
+      "id": "2001",
+      "subject": "CN=Apple Development: tester (TEST)",
+      "issuer": "CN=Apple Worldwide Developer Relations TEST,O=Apple Inc. TEST",
+      "serial_number": "2001",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "Apple Development: tester (TEST)",
+      "source": "dnie-v2-native",
+      "dni": ""
+    },
+    "windows": {
+      "id": "2001",
+      "subject": "CN=Apple Development: tester (TEST)",
+      "issuer": "CN=Apple Worldwide Developer Relations TEST,O=Apple Inc. TEST",
+      "serial_number": "2001",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "Apple Development: tester (TEST)",
+      "source": "windows-capi-my-store",
+      "dni": ""
+    },
+    "keychain": {
+      "id": "keychain-2bcfe768218672980901fb68856c6bfc5932efb4",
+      "subject": "CN=Apple Development: tester (TEST)",
+      "issuer": "CN=Apple Worldwide Developer Relations TEST,O=Apple Inc. TEST",
+      "serial_number": "2001",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "Apple Development: tester (TEST)",
+      "source": "macos-keychain",
+      "dni": ""
+    },
+    "is_signature_cert": true,
+    "is_personal_signing_cert": false,
+    "human": {
+      "subject": "Common Name: Apple Development: tester (TEST)",
+      "issuer": "Common Name: Apple Worldwide Developer Relations TEST, Organization: Apple Inc. TEST",
+      "name_and_dni": [
+        "Apple Development: tester (TEST)",
+        ""
+      ]
+    },
+    "details": {
+      "subject": "CN=Apple Development: tester (TEST)",
+      "issuer": "CN=Apple Worldwide Developer Relations TEST,O=Apple Inc. TEST",
+      "serial_number": "8193",
+      "signature_algo": "sha256"
+    }
+  },
+  "ec256": {
+    "dnie": {
+      "id": "55667788-2004",
+      "subject": "CN=CURVA ELIPTICA LUIS FIR 55667788 soft,2.5.4.5=PNOPE-55667788,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "2004",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "CURVA ELIPTICA LUIS FIR 55667788 soft",
+      "source": "dnie-v2-native",
+      "dni": "55667788"
+    },
+    "windows": {
+      "id": "55667788-2004",
+      "subject": "CN=CURVA ELIPTICA LUIS FIR 55667788 soft,2.5.4.5=PNOPE-55667788,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "2004",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "CURVA ELIPTICA LUIS FIR 55667788 soft",
+      "source": "windows-capi-my-store",
+      "dni": "55667788"
+    },
+    "keychain": {
+      "id": "keychain-c7018f6eb1038db03698a163aaf542e82ee388e7",
+      "subject": "CN=CURVA ELIPTICA LUIS FIR 55667788 soft,2.5.4.5=PNOPE-55667788,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "2004",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "CURVA ELIPTICA LUIS FIR 55667788 soft",
+      "source": "macos-keychain",
+      "dni": "55667788"
+    },
+    "is_signature_cert": true,
+    "is_personal_signing_cert": true,
+    "human": {
+      "subject": "Common Name: CURVA ELIPTICA LUIS FIR 55667788 soft, Serial Number: PNOPE-55667788, Country: PE",
+      "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "name_and_dni": [
+        "CURVA ELIPTICA LUIS",
+        "55667788"
+      ]
+    },
+    "details": {
+      "subject": "CN=CURVA ELIPTICA LUIS FIR 55667788 soft,2.5.4.5=PNOPE-55667788,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "8196",
+      "signature_algo": "sha256"
+    }
+  },
+  "expired": {
+    "dnie": {
+      "id": "11223344-2003",
+      "subject": "CN=VENCIDO ROJAS ANA FIR 11223344 hard,2.5.4.5=DNI:11223344,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "2003",
+      "not_before": 1577836800,
+      "not_after": 1609459200,
+      "common_name": "VENCIDO ROJAS ANA FIR 11223344 hard",
+      "source": "dnie-v2-native",
+      "dni": "11223344"
+    },
+    "windows": {
+      "id": "11223344-2003",
+      "subject": "CN=VENCIDO ROJAS ANA FIR 11223344 hard,2.5.4.5=DNI:11223344,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "2003",
+      "not_before": 1577836800,
+      "not_after": 1609459200,
+      "common_name": "VENCIDO ROJAS ANA FIR 11223344 hard",
+      "source": "windows-capi-my-store",
+      "dni": "11223344"
+    },
+    "keychain": {
+      "id": "keychain-9ef6926192e923fa72fac32978404adfdaec5a26",
+      "subject": "CN=VENCIDO ROJAS ANA FIR 11223344 hard,2.5.4.5=DNI:11223344,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "2003",
+      "not_before": 1577836800,
+      "not_after": 1609459200,
+      "common_name": "VENCIDO ROJAS ANA FIR 11223344 hard",
+      "source": "macos-keychain",
+      "dni": "11223344"
+    },
+    "is_signature_cert": true,
+    "is_personal_signing_cert": true,
+    "human": {
+      "subject": "Common Name: VENCIDO ROJAS ANA FIR 11223344 hard, Serial Number: DNI:11223344, Country: PE",
+      "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "name_and_dni": [
+        "VENCIDO ROJAS ANA",
+        "11223344"
+      ]
+    },
+    "details": {
+      "subject": "CN=VENCIDO ROJAS ANA FIR 11223344 hard,2.5.4.5=DNI:11223344,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "8195",
+      "signature_algo": "sha256"
+    }
+  },
+  "fau": {
+    "dnie": {
+      "id": "1002",
+      "subject": "CN=TESTER QUISPE MARIA FAU 20123456789 soft,2.5.4.5=PNOPE-87654321,OU=20123456789,O=ENTIDAD DE PRUEBA,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "1002",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+      "source": "dnie-v2-native",
+      "dni": ""
+    },
+    "windows": {
+      "id": "87654321-1002",
+      "subject": "CN=TESTER QUISPE MARIA FAU 20123456789 soft,2.5.4.5=PNOPE-87654321,OU=20123456789,O=ENTIDAD DE PRUEBA,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "1002",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+      "source": "windows-capi-my-store",
+      "dni": "87654321"
+    },
+    "keychain": {
+      "id": "keychain-eb181436d4ab29bb0af6ab352fda2fc9516780a2",
+      "subject": "CN=TESTER QUISPE MARIA FAU 20123456789 soft,2.5.4.5=PNOPE-87654321,OU=20123456789,O=ENTIDAD DE PRUEBA,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "1002",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+      "source": "macos-keychain",
+      "dni": "87654321"
+    },
+    "is_signature_cert": true,
+    "is_personal_signing_cert": true,
+    "human": {
+      "subject": "Common Name: TESTER QUISPE MARIA FAU 20123456789 soft, Serial Number: PNOPE-87654321, Organizational Unit: 20123456789, Organization: ENTIDAD DE PRUEBA, Country: PE",
+      "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "name_and_dni": [
+        "TESTER QUISPE MARIA",
+        "87654321"
+      ]
+    },
+    "details": {
+      "subject": "CN=TESTER QUISPE MARIA FAU 20123456789 soft,2.5.4.5=PNOPE-87654321,OU=20123456789,O=ENTIDAD DE PRUEBA,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "4098",
+      "signature_algo": "sha256"
+    }
+  },
+  "fir": {
+    "dnie": {
+      "id": "12345678-1001",
+      "subject": "CN=PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard,2.5.4.42=JUAN CARLOS,2.5.4.4=PRUEBA PEREZ,2.5.4.5=PNOPE-12345678,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "1001",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+      "source": "dnie-v2-native",
+      "dni": "12345678"
+    },
+    "windows": {
+      "id": "12345678-1001",
+      "subject": "CN=PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard,2.5.4.42=JUAN CARLOS,2.5.4.4=PRUEBA PEREZ,2.5.4.5=PNOPE-12345678,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "1001",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+      "source": "windows-capi-my-store",
+      "dni": "12345678"
+    },
+    "keychain": {
+      "id": "keychain-8286b4f2b511c195f3e3ce3f7f61ad228c4d29f5",
+      "subject": "CN=PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard,2.5.4.42=JUAN CARLOS,2.5.4.4=PRUEBA PEREZ,2.5.4.5=PNOPE-12345678,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "1001",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+      "source": "macos-keychain",
+      "dni": "12345678"
+    },
+    "is_signature_cert": true,
+    "is_personal_signing_cert": true,
+    "human": {
+      "subject": "Common Name: PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard, Given Name: JUAN CARLOS, Surname: PRUEBA PEREZ, Serial Number: PNOPE-12345678, Country: PE",
+      "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "name_and_dni": [
+        "PRUEBA PEREZ JUAN CARLOS",
+        "12345678"
+      ]
+    },
+    "details": {
+      "subject": "CN=PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard,2.5.4.42=JUAN CARLOS,2.5.4.4=PRUEBA PEREZ,2.5.4.5=PNOPE-12345678,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "4097",
+      "signature_algo": "sha256"
+    }
+  },
+  "noku": {
+    "dnie": {
+      "id": "2002",
+      "subject": "CN=SIN USO DE CLAVE FAU 20123456789 soft,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "2002",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "SIN USO DE CLAVE FAU 20123456789 soft",
+      "source": "dnie-v2-native",
+      "dni": ""
+    },
+    "windows": {
+      "id": "2002",
+      "subject": "CN=SIN USO DE CLAVE FAU 20123456789 soft,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "2002",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "SIN USO DE CLAVE FAU 20123456789 soft",
+      "source": "windows-capi-my-store",
+      "dni": ""
+    },
+    "keychain": {
+      "id": "keychain-2dff0556a62b9229ee2b22419fe80a4fc1e83d2a",
+      "subject": "CN=SIN USO DE CLAVE FAU 20123456789 soft,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "2002",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "SIN USO DE CLAVE FAU 20123456789 soft",
+      "source": "macos-keychain",
+      "dni": ""
+    },
+    "is_signature_cert": true,
+    "is_personal_signing_cert": true,
+    "human": {
+      "subject": "Common Name: SIN USO DE CLAVE FAU 20123456789 soft, Country: PE",
+      "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "name_and_dni": [
+        "SIN USO DE CLAVE",
+        ""
+      ]
+    },
+    "details": {
+      "subject": "CN=SIN USO DE CLAVE FAU 20123456789 soft,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "8194",
+      "signature_algo": "sha256"
+    }
+  },
+  "root-ca": {
+    "dnie": {
+      "id": "1",
+      "subject": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "1",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "Tramitedoc TEST Root CA - NO CONFIAR",
+      "source": "dnie-v2-native",
+      "dni": ""
+    },
+    "windows": {
+      "id": "1",
+      "subject": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "1",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "Tramitedoc TEST Root CA - NO CONFIAR",
+      "source": "windows-capi-my-store",
+      "dni": ""
+    },
+    "keychain": {
+      "id": "keychain-afc99a2ed05667c95f2c4b3dc7ae7c315012addf",
+      "subject": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "1",
+      "not_before": 1767225600,
+      "not_after": 2082758400,
+      "common_name": "Tramitedoc TEST Root CA - NO CONFIAR",
+      "source": "macos-keychain",
+      "dni": ""
+    },
+    "is_signature_cert": false,
+    "is_personal_signing_cert": false,
+    "human": {
+      "subject": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "name_and_dni": [
+        "Tramitedoc TEST Root CA - NO CONFIAR",
+        ""
+      ]
+    },
+    "details": {
+      "subject": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+      "serial_number": "1",
+      "signature_algo": "sha256"
+    }
+  }
+}
