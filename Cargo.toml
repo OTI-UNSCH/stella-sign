@@ -2,7 +2,7 @@
 resolver = "3"
 # Hexagonal layers (checked by `make arch`): domain ← application ← adapters ← services.
 # The core (sign-domain, sign-application, sign-pades, sign-stamp, sign-x509) does no I/O.
-members = ["crates/sign-*", "crates/adapters/*"]
+members = ["crates/sign-*", "crates/adapters/*", "services/*"]
 
 [workspace.package]
 version = "0.1.0"
