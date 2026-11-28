@@ -11,6 +11,7 @@ pub mod parse;
 pub mod revision;
 pub mod sign;
 pub mod validate;
+pub mod watermark;
 
 pub use appearance::{Appearance, EmbeddedFont, Image, StandardFont};
 pub use document::{PageGeometry, PdfDocument, SignatureField};
