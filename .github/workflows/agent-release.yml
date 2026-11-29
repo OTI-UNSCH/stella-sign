@@ -5,7 +5,7 @@
 #   AGENT_ALLOWED_ORIGINS  https://certificados.unsch.edu.pe,https://intranet.unsch.edu.pe
 #   AGENT_TSA_URL          (opcional) sello de tiempo por defecto del agente
 #   R2_BUCKET              nombre del bucket
-#   R2_PUBLIC_URL          https://descargas.unsch.edu.pe (dominio público del bucket)
+#   R2_PUBLIC_URL          https://agent.stella.org.pe (dominio público del bucket)
 # Secretos: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (token de R2 con escritura
 # solo en ese bucket). Sin ellos no se sube nada a R2.
 name: Agent installers
@@ -149,3 +149,6 @@ jobs:
           latest "dist/stella-sign-agent-$V-macos-universal.pkg" stella-sign-agent-macos-universal.pkg
           latest "dist/stella-sign-agent-$V-linux-x64.tar.gz" stella-sign-agent-linux-x64.tar.gz
           s3 cp dist/latest.json "$dest/latest.json" --cache-control "no-cache" --content-type application/json
+          # Download page at the bucket root (packaging/download).
+          s3 cp packaging/download/index.html "s3://$R2_BUCKET/index.html" --cache-control "no-cache" --content-type "text/html; charset=utf-8"
+          s3 cp assets/logo.png "s3://$R2_BUCKET/logo.png" --cache-control "public, max-age=86400"
