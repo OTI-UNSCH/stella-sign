@@ -46,6 +46,39 @@ export class StellaSign {
     }
   }
 
+  /**
+   * Agent state for this page: "ready", "origin_not_allowed" (it runs, but this site is not in
+   * allowed_origins) or "not_running" (not installed, stopped, or the browser blocked the local
+   * network request).
+   */
+  async status() {
+    if (await this.available()) return "ready";
+    try {
+      // An opaque response still proves something listens there.
+      await fetch(this.baseUrl + "/health", { mode: "no-cors", signal: AbortSignal.timeout(1500) });
+      return "origin_not_allowed";
+    } catch {
+      return "not_running";
+    }
+  }
+
+  /**
+   * Installer link for the visitor's OS, or null (phones, unknown OS).
+   * @param {string} downloads public URL of the downloads bucket (https://descargas.unsch.edu.pe)
+   */
+  static installerUrl(downloads, userAgent = globalThis.navigator?.userAgent ?? "") {
+    const file = /Windows/i.test(userAgent)
+      ? "windows-x64-setup.exe"
+      : /Android|iPhone|iPad/i.test(userAgent)
+        ? null
+        : /Macintosh|Mac OS X/i.test(userAgent)
+          ? "macos-universal.pkg"
+          : /Linux/i.test(userAgent)
+            ? "linux-x64.tar.gz"
+            : null;
+    return file && `${downloads.replace(/\/+$/, "")}/stella-sign-agent/latest/stella-sign-agent-${file}`;
+  }
+
   /** Fonts for the stamp: [{id, name, bold, default}]. */
   async fonts() {
     return (await this.#fetch("/v1/fonts")).json();
