@@ -1,165 +1,193 @@
-# Agente de firma: instalación y distribución
+# Signing agent: installation and distribution
 
-`stella-sign-agent` corre en la PC de quien firma y deja que las páginas de la UNSCH firmen con
-**su DNIe** o con **el certificado digital instalado en su equipo**. Atiende la misma API `/v1`
-que el servidor, solo en `http://127.0.0.1:8765`, solo para los sitios permitidos y pidiendo
-confirmación en cada firma. Cómo lo usa una página: [`integracion.md`](integracion.md#ejemplo-navegador--agente-dnie-del-usuario).
+`stella-sign-agent` runs on the signer's PC and lets UNSCH web pages sign with **their DNIe** or
+with **the digital certificate installed on their computer**. It serves the same `/v1` API as
+the server, only on `http://127.0.0.1:8765`, only for allowed sites, and asks for confirmation
+on every signature. How a page uses it: [`integration.md`](integration.md#example-browser--agent-users-dnie).
 
-## Qué necesita cada PC
+## What each PC needs
 
-| Sistema                                     | Instalador                                                                | Certificados que ve el agente                                                                                     |
-| ------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Windows 10/11 (x64)                         | `stella-sign-agent-windows-x64-setup.exe`, por usuario, sin administrador | Almacén personal de Windows (`certmgr.msc`): `.pfx` importados, tokens y el **DNIe con el controlador de RENIEC** |
-| macOS 11 o superior (Intel y Apple Silicon) | `stella-sign-agent-macos-universal.pkg` (pide la contraseña del equipo)   | Llavero de inicio de sesión y DNIe (lector PC/SC, sin controlador adicional)                                      |
-| Linux x64 (glibc 2.35+)                     | `stella-sign-agent-linux-x64.tar.gz` + `./install.sh`                     | DNIe (`pcscd` y el controlador del lector); diálogo con `zenity` o `kdialog`                                      |
+| System                                      | Installer                                                                | Certificates the agent sees                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Windows 10/11 (x64)                         | `stella-sign-agent-windows-x64-setup.exe`, per user, no admin rights     | Windows personal store (`certmgr.msc`): imported `.pfx`, tokens and the **DNIe with the RENIEC driver** |
+| macOS 11 or later (Intel and Apple Silicon) | `stella-sign-agent-macos-universal.pkg` (asks for the computer password) | Login keychain and DNIe (PC/SC reader, no extra driver)                                                 |
+| Linux x64 (glibc 2.35+)                     | `stella-sign-agent-linux-x64.tar.gz` + `./install.sh`                    | DNIe (`pcscd` and the reader driver); dialog with `zenity` or `kdialog`                                 |
 
-Para el DNIe hace falta un lector de tarjetas. El PIN lo escribe la persona en la página; el
-agente no lo guarda.
+The DNIe needs a smart card reader. The person types the PIN on the page; the agent does not
+store it.
 
-## Descargas
+## Downloads
 
-Por ahora los instaladores se descargan de **`https://agent.stella.org.pe`** (`R2_PUBLIC_URL`).
-Cuando la universidad adquiera el plan pasarán a un subdominio de `unsch.edu.pe` (ver
-[Cambio de dominio](#cambio-de-dominio)).
+For now the installers are served from **`https://agent.stella.org.pe`** (`R2_PUBLIC_URL`).
+When the university gets the plan they will move to a `unsch.edu.pe` subdomain (see
+[Changing the domain](#changing-the-domain)).
 
-La página **https://agent.stella.org.pe** detecta el sistema del visitante y ofrece su
-instalador, con los pasos de instalación (`packaging/download/index.html`, la sube la CI en cada
-versión). Es el enlace para compartir con los usuarios.
+**https://agent.stella.org.pe** is the link to share with users: the download page detects the
+visitor's OS and offers its installer, with the version, SHA-256 and installation steps
+(`packaging/download/index.html`, uploaded by the CI on every release).
 
-Enlaces directos a la última versión:
+Direct links to the latest version:
 
 ```
 https://agent.stella.org.pe/stella-sign-agent/latest/stella-sign-agent-windows-x64-setup.exe
 https://agent.stella.org.pe/stella-sign-agent/latest/stella-sign-agent-macos-universal.pkg
 https://agent.stella.org.pe/stella-sign-agent/latest/stella-sign-agent-linux-x64.tar.gz
-https://agent.stella.org.pe/stella-sign-agent/latest.json     versión, URL y SHA-256 de cada instalador
-https://agent.stella.org.pe/stella-sign-agent/v0.2.0/...       cada versión, sin cambios, con SHA256SUMS.txt
+https://agent.stella.org.pe/stella-sign-agent/latest.json     version, URL and SHA-256 of each installer
+https://agent.stella.org.pe/stella-sign-agent/v0.2.0/...       each version, never changed, with SHA256SUMS.txt
 ```
 
-Las páginas pueden armar el enlace con `StellaSign.installerUrl(R2_PUBLIC_URL)` del cliente
-JavaScript, que elige el instalador según el sistema del visitante.
+Web pages can build the link with `StellaSign.installerUrl(R2_PUBLIC_URL)` from the JavaScript
+client, which picks the installer for the visitor's OS (it returns `null` on phones and
+tablets).
 
-## Instalar, actualizar y desinstalar
+## Install, update and uninstall
 
-- **Windows:** ejecutar el `.exe`. Queda en `%LOCALAPPDATA%\Programs\stella-sign`, arranca al
-  iniciar sesión y se inicia al terminar la instalación. Para actualizar se ejecuta el
-  instalador nuevo (detiene el agente anterior). Se desinstala desde _Configuración →
-  Aplicaciones_.
-- **macOS:** abrir el `.pkg`. Queda en `/Library/Application Support/stella-sign/bin` con un
-  LaunchAgent que lo arranca en la sesión de cada usuario. Actualizar: abrir el `.pkg` nuevo.
-  Desinstalar: `sudo "/Library/Application Support/stella-sign/bin/uninstall.sh"`.
+- **Windows:** run the `.exe`. It installs to `%LOCALAPPDATA%\Programs\stella-sign`, starts at
+  login and starts right after installing. To update, run the new installer (it stops the old
+  agent). Uninstall from _Settings → Apps_.
+- **macOS:** open the `.pkg`. It installs to `/Library/Application Support/stella-sign/bin` with
+  a LaunchAgent that starts it in each user's session. Update: open the new `.pkg`.
+  Uninstall: `sudo "/Library/Application Support/stella-sign/bin/uninstall.sh"`.
 - **Linux:** `tar xzf stella-sign-agent-*-linux-x64.tar.gz && cd stella-sign-agent-*/ && ./install.sh`.
-  Queda en `~/.local/share/stella-sign/bin` y arranca con la sesión gráfica.
+  It installs to `~/.local/share/stella-sign/bin` and starts with the graphical session.
 
-Mientras los instaladores **no tengan firma de código**, los sistemas avisan:
+The agent does not update itself: each PC installs the new version when it is published.
 
-- Windows SmartScreen: _"Windows protegió su PC"_ → **Más información → Ejecutar de todas formas**.
-- macOS: _"no se puede abrir porque es de un desarrollador no identificado"_ → **Configuración
-  del Sistema → Privacidad y seguridad → Abrir de todos modos**.
+While the installers are **not code-signed**, the OS warns:
 
-Para quitar esos avisos hace falta un certificado de firma de código para Windows y una cuenta
-Apple Developer (Developer ID Installer + notarización). `build-pkg.sh` ya firma el `.pkg` si
-existe `MACOS_INSTALLER_IDENTITY`; la notarización y la firma en Windows todavía no están en la CI.
+- Windows SmartScreen: _"Windows protected your PC"_ → **More info → Run anyway**.
+- macOS: _"cannot be opened because it is from an unidentified developer"_ → **System
+  Settings → Privacy & Security → Open Anyway**.
 
-Comprobar que funciona: abrir `http://127.0.0.1:8765/health` en el navegador (responde `ok`).
+Removing those warnings needs a code-signing certificate for Windows and an Apple Developer
+account (Developer ID Installer + notarization). `build-pkg.sh` already signs the `.pkg` when
+`MACOS_INSTALLER_IDENTITY` is set; notarization and Windows signing are not in the CI yet.
 
-## Configuración
+Check that it works: open `http://127.0.0.1:8765/health` in the browser (it answers `ok`).
 
-El instalador deja un `agent.toml` junto al ejecutable con la configuración de la UNSCH: los
-sitios permitidos (`allowed_origins`) y, si se definió, la TSA. Lo genera
-`packaging/agent-config.sh` a partir de la variable `AGENT_ALLOWED_ORIGINS` de la CI.
+## Configuration
 
-Para cambiar algo en una sola PC no se edita ese archivo (lo reemplaza la próxima
-actualización), sino `agent.local.toml` en la carpeta del usuario, que tiene prioridad:
+The installer puts an `agent.toml` next to the executable with UNSCH's settings: the allowed
+sites (`allowed_origins`) and, if set, the TSA. `packaging/agent-config.sh` writes it from the
+CI's `AGENT_ALLOWED_ORIGINS` variable.
 
-| Sistema | Carpeta                                      |
+**Allowed origins.** A comma-separated list in `AGENT_ALLOWED_ORIGINS` (an array in
+`allowed_origins`). Each item is either an exact origin (`https://intranet.unsch.edu.pe`) or a
+domain wildcard:
+
+| Pattern                  | Matches                                                     | Does not match                                                                        |
+| ------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `https://*.unsch.edu.pe` | `https://intranet.unsch.edu.pe`, `https://a.b.unsch.edu.pe` | `https://unsch.edu.pe`, `http://intranet.unsch.edu.pe`, `https://x.unsch.edu.pe:8443` |
+| `http://localhost:5173`  | exactly that origin                                         | any other port or host                                                                |
+| `*`                      | any site (development only)                                 |                                                                                       |
+
+The published installers allow `https://*.unsch.edu.pe`, so **any system on a university
+subdomain** can use the agent without changes. A site outside that domain is added to
+`AGENT_ALLOWED_ORIGINS` and a new version is published; PCs get it when they update.
+
+To change something on a single PC, do not edit that file (the next update replaces it); use
+`agent.local.toml` in the user's folder, which takes precedence:
+
+| System  | Folder                                       |
 | ------- | -------------------------------------------- |
 | Windows | `%APPDATA%\stella-sign\`                     |
 | macOS   | `~/Library/Application Support/stella-sign/` |
 | Linux   | `~/.config/stella-sign/`                     |
 
 ```toml
-# agent.local.toml: reemplaza la lista completa
+# agent.local.toml: replaces the whole list
 [agent]
 allowed_origins = ["https://*.unsch.edu.pe", "http://localhost:5173"]
 ```
 
-Después de cambiarlo hay que reiniciar el agente (cerrar sesión, o terminar el proceso
-`stella-sign-agent` y volver a iniciarlo). `stella-sign-agent config` muestra los archivos que
-leyó y la configuración efectiva. La auditoría de cada firma queda en
-`%LOCALAPPDATA%\stella-sign\audit\` (Windows) o en la carpeta del usuario de la tabla
-(`audit/signatures.jsonl`).
+After changing it, restart the agent (log out and in, or end the `stella-sign-agent` process
+and start it again). `stella-sign-agent config` shows the files it read and the effective
+configuration. The audit trail of every signature is in `%LOCALAPPDATA%\stella-sign\audit\`
+(Windows) or under the user folder from the table (`audit/signatures.jsonl`).
 
-Los instaladores publicados permiten `https://*.unsch.edu.pe`, así que **cualquier sistema en
-un subdominio de la universidad** puede usar el agente sin cambiar nada. Un sitio fuera de ese
-dominio se agrega en `AGENT_ALLOWED_ORIGINS` y se publica una versión nueva; las PC lo reciben
-al actualizar.
+## Publishing a version
 
-## Publicar una versión
+The CI (`.github/workflows/agent-release.yml`) builds the three installers on every PR that
+touches the agent or `packaging/`, and on a `v*` tag attaches them to the GitHub release and
+uploads them to R2.
 
-La CI (`.github/workflows/agent-release.yml`) construye los tres instaladores en cada PR que
-toca el agente o `packaging/`, y al publicar un tag `v*` los adjunta a la release de GitHub y
-los sube a R2.
+### Current setup
 
-### Una sola vez: Cloudflare R2 y GitHub
+Done once, already in place since v0.2.0:
 
-Todo en el panel de Cloudflare de la cuenta donde está `stella.org.pe`.
+| Where                                     | What                                                                                           |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Cloudflare → R2                           | Bucket `stella-sign-agent` (ENAM), no CORS policy, `r2.dev` URL disabled                       |
+| Cloudflare → R2 → bucket → Custom Domains | `agent.stella.org.pe`, minimum TLS 1.2, Active / Enabled                                       |
+| Cloudflare → DNS (`stella.org.pe`)        | `agent` record of type **R2**, Proxied (created by the custom domain; managed from the bucket) |
+| Cloudflare → R2 → API Tokens              | Account token `stella-sign-agent-ci`: Object Read & Write on `stella-sign-agent` only          |
+| Cloudflare → Rules (`stella.org.pe`)      | URL Rewrite Rule `agent: raíz a index.html` (`/` → `/index.html`)                              |
+| GitHub → Actions secrets                  | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`                                    |
+| GitHub → Actions variables                | `R2_BUCKET`, `R2_PUBLIC_URL`, `AGENT_ALLOWED_ORIGINS=https://*.unsch.edu.pe`                   |
 
-**1. Bucket.** _R2 Object Storage → Create bucket_, nombre `stella-sign-agent`, ubicación
-automática. Las demás opciones quedan por defecto.
+The local copy of those values is `.env.prod` (not versioned; template: `.env.example`).
 
-**2. Dominio público.** En el bucket: _Settings → Custom Domains → Add_, escribe
-`agent.stella.org.pe` y confirma con los valores por defecto:
+### From scratch: Cloudflare R2 and GitHub
 
-- **Minimum TLS: 1.2** (el valor por defecto, déjalo así). Lo aceptan todos los navegadores y
-  sistemas actuales; 1.3 dejaría fuera equipos antiguos (Windows 7/8.1, navegadores viejos) sin
-  ganar nada real para descargar instaladores, cuya integridad se verifica con SHA-256.
-- Cloudflare crea solo el registro DNS (tipo **R2**, _Proxied_, apuntando a
-  `stella-sign-agent`) en la zona `stella.org.pe`; no se toca a mano, se administra desde el
-  bucket. El dominio tiene que estar en la misma cuenta.
+Everything in the Cloudflare dashboard of the account that holds `stella.org.pe`.
 
-Espera a que la fila muestre _Status: Active_ y _Access: Enabled_. Deja _Public Development
-URL_ (`r2.dev`) **deshabilitada**: es para pruebas y tiene límites.
+**1. Bucket.** _R2 Object Storage → Create bucket_, name `stella-sign-agent`, automatic
+location. Leave the other options at their defaults.
 
-**3. Token de escritura para la CI.** _R2 Object Storage → API Tokens_ (en la página principal
-de R2, _Manage API tokens_) → **Create Account API token** (no el de usuario: el de cuenta
-sigue funcionando aunque la persona que lo creó deje la organización):
+**2. Public domain.** In the bucket: _Settings → Custom Domains → Add_, type
+`agent.stella.org.pe` and confirm with the defaults:
 
-| Campo                       | Valor                                                      |
-| --------------------------- | ---------------------------------------------------------- |
-| Token name                  | `stella-sign-agent-ci`                                     |
-| Permissions                 | **Object Read & Write**                                    |
-| Specify bucket(s)           | _Apply to specific buckets only_ → `stella-sign-agent`     |
-| TTL                         | _Forever_ (o una fecha, y anotar cuándo hay que renovarlo) |
-| Client IP Address Filtering | vacío (los runners de GitHub no tienen IP fija)            |
+- **Minimum TLS: 1.2** (the default; keep it). Every current browser and OS supports it. 1.3
+  would lock out old machines (Windows 7/8.1, old browsers) without any real gain for
+  downloading installers, whose integrity is checked with SHA-256.
+- Cloudflare creates the DNS record by itself (type **R2**, _Proxied_, target
+  `stella-sign-agent`) in the `stella.org.pe` zone. Do not edit it by hand; it is managed from
+  the bucket. The domain must be in the same account.
 
-Al crearlo Cloudflare muestra **una sola vez** _Token value_, _Access Key ID_, _Secret Access
-Key_ y el endpoint S3: copia el **Access Key ID** y el **Secret Access Key** en ese momento
-(van en `.env.prod`, paso 6). El _Token value_ (`cfat_…`) es para la API de Cloudflare y la CI
-no lo usa: no hace falta guardarlo, pero no revoques el token, porque las claves S3 dependen de él. No reutilices otro token de la cuenta (por ejemplo uno aplicado a
-otro bucket): no tendría permiso sobre `stella-sign-agent`.
+Wait until the row shows _Status: Active_ and _Access: Enabled_. Leave the _Public Development
+URL_ (`r2.dev`) **disabled**: it is meant for testing and is rate limited.
 
-El **Account ID** está en _R2 Object Storage → Overview_ (_Account details_) y también es el
-subdominio de la URL _S3 API_ que muestra el bucket en _Settings → General_:
+**3. Write token for the CI.** _R2 Object Storage → API Tokens_ (_Manage API tokens_ on the R2
+overview) → **Create Account API token** (not a user token: an account token keeps working
+when the person who created it leaves the organization):
+
+| Field                       | Value                                                  |
+| --------------------------- | ------------------------------------------------------ |
+| Token name                  | `stella-sign-agent-ci`                                 |
+| Permissions                 | **Object Read & Write**                                |
+| Specify bucket(s)           | _Apply to specific buckets only_ → `stella-sign-agent` |
+| TTL                         | _Forever_ (or a date, and write down when to renew it) |
+| Client IP Address Filtering | empty (GitHub runners have no fixed IP)                |
+
+On creation Cloudflare shows **only once** the _Token value_, _Access Key ID_, _Secret Access
+Key_ and the S3 endpoint. Copy the **Access Key ID** and **Secret Access Key** right away (they
+go in `.env.prod`, step 6). The _Token value_ (`cfat_…`) is for the Cloudflare API and the CI
+does not use it; no need to keep it, but do not revoke the token, since the S3 keys depend on
+it. Do not reuse another token from the account (for example one scoped to another bucket): it
+would have no permission on `stella-sign-agent`.
+
+The **Account ID** is in _R2 Object Storage → Overview_ (_Account details_), and it is also the
+subdomain of the _S3 API_ URL the bucket shows in _Settings → General_:
 `https://<ACCOUNT_ID>.r2.cloudflarestorage.com/stella-sign-agent`.
 
-**4. Página de descargas en la raíz.** R2 no sirve `index.html` en `/` por sí solo. Cloudflare
-→ dominio `stella.org.pe` → _Rules → Overview → Create rule → URL Rewrite Rule_:
+**4. Download page at the root.** R2 does not serve `index.html` for `/` by itself. Cloudflare
+→ domain `stella.org.pe` → _Rules → Overview → Create rule → URL Rewrite Rule_:
 
-| Campo                      | Valor                                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| Rule name                  | `agent: raíz a index.html`                                                                        |
-| If incoming requests match | _Custom filter expression_: _Hostname_ equals `agent.stella.org.pe` **And** _URI Path_ equals `/` |
-| Path                       | _Rewrite to → Static_ `/index.html`                                                               |
-| Query                      | _Preserve_                                                                                        |
+| Field                         | Value                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- |
+| Rule name                     | `agent: raíz a index.html`                                                                        |
+| If incoming requests match... | _Custom filter expression_: _Hostname_ equals `agent.stella.org.pe` **And** _URI Path_ equals `/` |
+| Then... → Path                | **Rewrite to...** → _Static_ → `/index.html`                                                      |
+| Then... → Query               | _Preserve_                                                                                        |
 
-Con el editor de expresiones es:
-`(http.host eq "agent.stella.org.pe" and http.request.uri.path eq "/")`.
+The expression preview must read
+`(http.host eq "agent.stella.org.pe" and http.request.uri.path eq "/")`. **Path defaults to
+_Preserve_**: if it is left that way the rule does nothing and `/` keeps returning 404. Press
+_Deploy_; the rule list shows _Rewrite path to /index.html_ and _Active_.
 
-**5. CORS del bucket: no hace falta.** Los enlaces de descarga y la página de
-`agent.stella.org.pe` no lo usan. Solo si una página de otro dominio (por ejemplo un sistema
-en `*.unsch.edu.pe`) lee `latest.json` con `fetch` desde el navegador, agrega en _Settings →
-CORS Policy → Add_:
+**5. Bucket CORS: not needed.** The download links and the page on `agent.stella.org.pe` do not
+use it. Only if a page on another domain (for example a system on `*.unsch.edu.pe`) reads
+`latest.json` with `fetch` from the browser, add under _Settings → CORS Policy → Add_:
 
 ```json
 [
@@ -172,114 +200,143 @@ CORS Policy → Add_:
 ]
 ```
 
-R2 acepta **un** comodín `*` por origen: `https://*.unsch.edu.pe` vale para cualquier
-subdominio (`https://intranet.unsch.edu.pe`, `https://a.b.unsch.edu.pe`), pero no para
-`https://unsch.edu.pe` ni `http://`. Si hacen falta, se agregan como elementos aparte de la
-lista (`"https://unsch.edu.pe"`, o `"http://localhost:5173"` para desarrollo: los puertos no
-admiten comodín). Cada origen es `esquema://host[:puerto]`, sin ruta ni `/` final.
-Después de cambiar la CORS, purga la caché de `agent.stella.org.pe` (_Caching → Purge
-Cache → Custom Purge → Hostname_). Para comprobarla:
+R2 accepts **one** `*` wildcard per origin: `https://*.unsch.edu.pe` covers any subdomain
+(`https://intranet.unsch.edu.pe`, `https://a.b.unsch.edu.pe`), but not `https://unsch.edu.pe`
+nor `http://`. Add those as separate list items if needed (`"https://unsch.edu.pe"`, or
+`"http://localhost:5173"` for development: ports take no wildcard). Each origin is
+`scheme://host[:port]`, with no path and no trailing `/`. After changing the CORS policy, purge
+the cache for `agent.stella.org.pe` (_Caching → Purge Cache → Custom Purge → Hostname_). To
+check it:
 `curl -sI -H "Origin: https://intranet.unsch.edu.pe" https://agent.stella.org.pe/stella-sign-agent/latest.json | grep -i access-control`.
 
-(Esto es la CORS del **bucket**, para descargar. La del **agente** en cada PC es
-`AGENT_ALLOWED_ORIGINS`, con la misma forma `https://*.unsch.edu.pe`.)
+(This is the **bucket's** CORS, for downloads. The **agent's** on each PC is
+`AGENT_ALLOWED_ORIGINS`, with the same `https://*.unsch.edu.pe` form.)
 
-**6. GitHub.** La configuración vive en `.env.prod` (no se versiona; plantilla:
-`.env.example`):
-
-```bash
-cp .env.example .env.prod      # completa R2_ACCOUNT_ID, R2_ACCESS_KEY_ID y R2_SECRET_ACCESS_KEY
-gh auth login                  # una vez, con una cuenta con permiso de admin en el repo
-make github/config             # sube cada valor a GitHub (secreto o variable según corresponda)
-```
-
-`make github/config` deja estos valores en _Settings → Secrets and variables → Actions_ (se
-pueden cargar también a mano ahí):
-
-| Pestaña       | Nombre                  | Valor                         | Para qué                                                    |
-| ------------- | ----------------------- | ----------------------------- | ----------------------------------------------------------- |
-| **Secrets**   | `R2_ACCOUNT_ID`         | Account ID (paso 3)           | endpoint S3 de R2                                           |
-| **Secrets**   | `R2_ACCESS_KEY_ID`      | Access Key ID (paso 3)        | credencial de escritura en el bucket                        |
-| **Secrets**   | `R2_SECRET_ACCESS_KEY`  | Secret Access Key (paso 3)    | credencial de escritura en el bucket                        |
-| **Variables** | `R2_BUCKET`             | `stella-sign-agent`           | bucket donde sube la CI                                     |
-| **Variables** | `R2_PUBLIC_URL`         | `https://agent.stella.org.pe` | URLs de `latest.json`                                       |
-| **Variables** | `AGENT_ALLOWED_ORIGINS` | `https://*.unsch.edu.pe`      | sitios que pueden usar el agente (va dentro del instalador) |
-| **Variables** | `AGENT_TSA_URL`         | (opcional) URL de la TSA      | sello de tiempo por defecto del agente                      |
-
-Las variables también funcionan si se cargaron como secretos (la CI lee ambas), pero como
-variables se ven en el panel y en los logs; `make github/config` las mueve a _Variables_ y
-borra el secreto duplicado. **Sin `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` o `R2_BUCKET` la
-CI no sube nada a R2.**
-
-`AGENT_ALLOWED_ORIGINS` es una lista separada por comas. Cada elemento es un origen exacto
-(`https://intranet.unsch.edu.pe`) o un comodín de dominio: **`https://*.unsch.edu.pe` acepta
-cualquier subdominio** (`https://intranet.unsch.edu.pe`, `https://a.b.unsch.edu.pe`), pero no
-`https://unsch.edu.pe` sin subdominio, ni `http://`, ni otro puerto. Si también hace falta el
-dominio raíz o un puerto, se agregan aparte:
-`https://*.unsch.edu.pe,https://unsch.edu.pe`. Con el comodín, un sistema nuevo de la
-universidad funciona sin publicar otra versión del agente.
-
-**7. Probar.** Publica una versión (ver abajo). Al terminar la CI:
+**6. GitHub.** The settings live in `.env.prod` (not versioned; template: `.env.example`):
 
 ```bash
-curl -sI https://agent.stella.org.pe/ | head -1                          # 200: página de descargas
-curl -s https://agent.stella.org.pe/stella-sign-agent/latest.json        # versión y SHA-256
-curl -sI https://agent.stella.org.pe/stella-sign-agent/latest/stella-sign-agent-windows-x64-setup.exe | head -1
+cp .env.example .env.prod      # fill in R2_ACCOUNT_ID, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY
+gh auth login                  # once, with an account that is admin on the repo
+make github/config             # uploads each value to GitHub (as a secret or a variable)
 ```
 
-En el bucket (_Objects_) deben verse `index.html`, `logo.png` y la carpeta `stella-sign-agent/`
-con `latest/`, `latest.json` y `vX.Y.Z/`.
+`make github/config` stores these under _Settings → Secrets and variables → Actions_ (they can
+also be entered by hand there):
 
-Sin los secretos de R2 la release se publica igual en GitHub y la CI avisa que no subió nada a
-R2. Como el repositorio es privado, los archivos de la release de GitHub solo los descargan
-quienes tienen acceso al repositorio; R2 es la descarga pública.
+| Tab           | Name                    | Value                         | Purpose                                                   |
+| ------------- | ----------------------- | ----------------------------- | --------------------------------------------------------- |
+| **Secrets**   | `R2_ACCOUNT_ID`         | Account ID (step 3)           | R2 S3 endpoint                                            |
+| **Secrets**   | `R2_ACCESS_KEY_ID`      | Access Key ID (step 3)        | write credential for the bucket                           |
+| **Secrets**   | `R2_SECRET_ACCESS_KEY`  | Secret Access Key (step 3)    | write credential for the bucket                           |
+| **Variables** | `R2_BUCKET`             | `stella-sign-agent`           | bucket the CI uploads to                                  |
+| **Variables** | `R2_PUBLIC_URL`         | `https://agent.stella.org.pe` | URLs inside `latest.json`                                 |
+| **Variables** | `AGENT_ALLOWED_ORIGINS` | `https://*.unsch.edu.pe`      | sites allowed to use the agent (built into the installer) |
+| **Variables** | `AGENT_TSA_URL`         | (optional) TSA URL            | agent's default timestamp authority                       |
 
-### En cada versión
+Variables also work if they were stored as secrets (the CI reads both), but as variables they
+are visible in the dashboard and the logs; `make github/config` moves them to _Variables_ and
+deletes the duplicate secret. **Without `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` or
+`R2_BUCKET` the CI uploads nothing to R2**, and a tag without `AGENT_ALLOWED_ORIGINS` fails.
 
-Con el flujo de ramas del repositorio: rama `release-X.Y.Z` desde `develop`, versión en
-`Cargo.toml` y `CHANGELOG.md`, PR a `main`, y luego el tag:
+**7. Test.** Publish a version (below) and check it (next section).
+
+Without the R2 secrets the release is still published on GitHub and the CI warns that nothing
+was uploaded to R2. Since the repository is private, the GitHub release files can only be
+downloaded by people with access to the repository; R2 is the public download.
+
+### Every version
+
+**Version number.** [SemVer](https://semver.org/): new features → minor (`0.2.0` → `0.3.0`),
+fixes only → patch (`0.2.1`). Do not use pre-release tags (`-alpha`, `-beta`): every `v*` tag
+overwrites `latest/` and `latest.json`, which all download links point to, so a beta would
+reach every user. To try a build before releasing, use the installers the CI attaches to each
+PR (_Actions → run → Artifacts_).
+
+**Steps** (repository branch flow, the same one used for 0.1.0 and 0.2.0):
+
+1. Merge the feature PRs into `develop`.
+2. Branch `release-X.Y.Z` from `develop`: version in `Cargo.toml` (and `cargo check` to update
+   `Cargo.lock`), `docs/openapi.yaml` and a new section in `CHANGELOG.md`. PR to `main` titled
+   `release: X.Y.Z`.
+3. When the CI is green, merge it, then tag `main`:
+
+   ```bash
+   git switch main && git pull
+   git tag -a vX.Y.Z -m "stella-sign X.Y.Z" && git push origin vX.Y.Z
+   ```
+
+   The tag must match the version in `Cargo.toml`, otherwise the CI fails.
+4. Back-merge: PR from `main` to `develop` (`chore: back-merge main (vX.Y.Z) into develop`).
+
+The tag's CI takes about 15 minutes (the Windows build is the slowest). It:
+
+- builds the three installers;
+- creates the GitHub release `vX.Y.Z` with the installers and `SHA256SUMS.txt`;
+- uploads to the bucket:
+
+```
+index.html, logo.png                                download page (bucket root)
+stella-sign-agent/vX.Y.Z/                           installers with the version in the name + SHA256SUMS.txt (immutable cache)
+stella-sign-agent/latest/                           installers without the version (no-cache)
+stella-sign-agent/latest.json                       version, URL and SHA-256 of each installer (no-cache)
+```
+
+In the _publish_ job log the line `faltan R2_ACCOUNT_ID, …` shows up as part of the script's
+source; it only matters if it appears as a `::warning` annotation on the run.
+
+**Check the release:**
 
 ```bash
-git tag -a vX.Y.Z -m "stella-sign X.Y.Z" && git push origin vX.Y.Z
+B=https://agent.stella.org.pe
+curl -s -o /dev/null -w '%{http_code}\n' $B/                     # 200: download page
+curl -s $B/stella-sign-agent/latest.json | jq .version           # "X.Y.Z"
+for f in windows-x64-setup.exe macos-universal.pkg linux-x64.tar.gz; do
+  curl -s -o /dev/null -w "%{http_code} $f\n" -r 0-0 $B/stella-sign-agent/latest/stella-sign-agent-$f
+done                                                             # 206 for each (first byte)
+gh release view vX.Y.Z                                           # 3 installers + SHA256SUMS.txt
 ```
 
-El tag tiene que coincidir con la versión de `Cargo.toml`, si no la CI falla.
+To verify an installer: `shasum -a 256 <file>` must match its `sha256` in `latest.json`.
 
-### Cambio de dominio
+### Changing the domain
 
-Cuando haya un subdominio de la universidad (por ejemplo `agent.unsch.edu.pe`):
+When there is a university subdomain (for example `agent.unsch.edu.pe`):
 
-1. En el mismo bucket, _Settings → Custom Domains → Add_ con el dominio nuevo (la zona
-   `unsch.edu.pe` tiene que estar en la misma cuenta de Cloudflare), y la misma regla de
-   reescritura de `/` a `/index.html` en esa zona, con _Hostname_ el dominio nuevo. Deja
-   conectado también `agent.stella.org.pe` durante la transición: los dos sirven los mismos
-   archivos, así que los enlaces viejos siguen funcionando.
-2. En GitHub, cambia la variable `R2_PUBLIC_URL` al dominio nuevo. Desde la siguiente versión,
-   `latest.json` apunta ahí.
-3. En cada sistema que muestre el enlace de descarga, cambia la URL que pasa a
+1. In the same bucket, _Settings → Custom Domains → Add_ with the new domain (the
+   `unsch.edu.pe` zone must be in the same Cloudflare account), and the same `/` →
+   `/index.html` rewrite rule in that zone, with the new domain as _Hostname_. Keep
+   `agent.stella.org.pe` connected during the transition: both serve the same files, so old
+   links keep working.
+2. In GitHub, change the `R2_PUBLIC_URL` variable (and `.env.prod`) to the new domain. From the
+   next version on, `latest.json` points there.
+3. In every system that shows the download link, change the URL passed to
    `StellaSign.installerUrl(...)`.
-4. Cuando ningún sistema use ya el dominio viejo, desconéctalo del bucket.
+4. Once no system uses the old domain, disconnect it from the bucket and delete its rewrite
+   rule.
 
-El agente instalado en las PC no depende de ese dominio (no se actualiza solo), así que no hay
-que reinstalar nada.
+The agent installed on the PCs does not depend on that domain (it does not self-update), so
+nothing needs reinstalling.
 
-### Construir a mano
+### Building by hand
 
 ```bash
-AGENT_ALLOWED_ORIGINS='https://*.unsch.edu.pe' make package/macos    # en macOS
-AGENT_ALLOWED_ORIGINS='https://*.unsch.edu.pe' make package/linux    # en Linux
+AGENT_ALLOWED_ORIGINS='https://*.unsch.edu.pe' make package/macos    # on macOS
+AGENT_ALLOWED_ORIGINS='https://*.unsch.edu.pe' make package/linux    # on Linux
 AGENT_ALLOWED_ORIGINS='https://*.unsch.edu.pe' make package/windows  # Git Bash + Inno Setup 6
 ```
 
-Los instaladores quedan en `dist/`.
+The installers end up in `dist/`.
 
-## Problemas frecuentes
+## Troubleshooting
 
-| Síntoma                                        | Causa y solución                                                                                                                                                                                      |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| La página dice que el agente no está instalado | Comprobar `http://127.0.0.1:8765/health`. Si no responde, iniciarlo (cerrar y abrir sesión, o reinstalar). Chrome y Edge piden permiso de **acceso a la red local** la primera vez: hay que aceptarlo |
-| `status()` devuelve `origin_not_allowed`       | El sitio no está en `allowed_origins` (fuera de `*.unsch.edu.pe`, `http://` o con puerto): agregarlo en `AGENT_ALLOWED_ORIGINS` (o en `agent.local.toml` de esa PC)                                   |
-| No aparece el DNIe en Windows                  | Falta el controlador del DNIe de RENIEC o el lector; el certificado debe verse en `certmgr.msc → Personal`                                                                                            |
-| No aparece el DNIe en macOS o Linux            | Lector desconectado, o en Linux `pcscd` detenido (`systemctl status pcscd`)                                                                                                                           |
-| "no se pudo escuchar en 127.0.0.1:8765"        | Ya hay otro agente abierto (o un programa usando ese puerto)                                                                                                                                          |
-| No aparece el diálogo de confirmación en Linux | Instalar `zenity` o `kdialog`                                                                                                                                                                         |
+| Symptom                                     | Cause and fix                                                                                                                                                                   |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The page says the agent is not installed    | Check `http://127.0.0.1:8765/health`. If it does not answer, start it (log out and in, or reinstall). Chrome and Edge ask for **local network access** the first time: allow it |
+| `status()` returns `origin_not_allowed`     | The site is not in `allowed_origins` (outside `*.unsch.edu.pe`, `http://` or with a port): add it to `AGENT_ALLOWED_ORIGINS` (or to that PC's `agent.local.toml`)               |
+| The DNIe does not show up on Windows        | The RENIEC DNIe driver or the reader is missing; the certificate must appear in `certmgr.msc → Personal`                                                                        |
+| The DNIe does not show up on macOS or Linux | Reader disconnected, or on Linux `pcscd` stopped (`systemctl status pcscd`)                                                                                                     |
+| "no se pudo escuchar en 127.0.0.1:8765"     | Another agent is already running (or a program is using that port)                                                                                                              |
+| No confirmation dialog on Linux             | Install `zenity` or `kdialog`                                                                                                                                                   |
+| `https://agent.stella.org.pe/` returns 404  | The rewrite rule is missing or its _Path_ was left on _Preserve_ (step 4)                                                                                                       |
+| The tag's CI did not upload anything to R2  | Missing `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` or `R2_BUCKET` in GitHub (step 6); upload them and re-run the _publish_ job                                                  |
+| The tag's CI fails at "Versión"             | The tag does not match `Cargo.toml`: delete the tag, fix the version on `main` and tag again                                                                                    |
