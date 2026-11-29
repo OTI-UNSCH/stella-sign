@@ -3126,7 +3126,6 @@ dependencies = [
  "sign-net",
  "sign-os",
  "sign-pades",
- "sign-platform",
  "tokio",
  "tracing",
 ]

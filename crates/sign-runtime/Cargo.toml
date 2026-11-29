@@ -13,7 +13,6 @@ sign-application.workspace = true
 sign-pades.workspace = true
 sign-net.workspace = true
 sign-os.workspace = true
-sign-platform.workspace = true
 sign-http.workspace = true
 serde.workspace = true
 tracing.workspace = true
