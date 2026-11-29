@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: stella-sign
-  version: 0.2.1
+  version: 0.3.0
   summary: Firma y validación PAdES de la UNSCH (servidor y agente local comparten esta API).
 servers:
   - url: https://firma.unsch.edu.pe
