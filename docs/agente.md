@@ -18,15 +18,22 @@ agente no lo guarda.
 
 ## Descargas
 
-Siempre la última versión (`R2_PUBLIC_URL` = dominio público del bucket, por ejemplo
-`https://descargas.unsch.edu.pe`):
+Por ahora los instaladores se descargan de **`https://agent.stella.org.pe`** (`R2_PUBLIC_URL`).
+Cuando la universidad adquiera el plan pasarán a un subdominio de `unsch.edu.pe` (ver
+[Cambio de dominio](#cambio-de-dominio)).
+
+La página **https://agent.stella.org.pe** detecta el sistema del visitante y ofrece su
+instalador, con los pasos de instalación (`packaging/download/index.html`, la sube la CI en cada
+versión). Es el enlace para compartir con los usuarios.
+
+Enlaces directos a la última versión:
 
 ```
-<R2_PUBLIC_URL>/stella-sign-agent/latest/stella-sign-agent-windows-x64-setup.exe
-<R2_PUBLIC_URL>/stella-sign-agent/latest/stella-sign-agent-macos-universal.pkg
-<R2_PUBLIC_URL>/stella-sign-agent/latest/stella-sign-agent-linux-x64.tar.gz
-<R2_PUBLIC_URL>/stella-sign-agent/latest.json          versión, URL y SHA-256 de cada instalador
-<R2_PUBLIC_URL>/stella-sign-agent/v0.2.0/...            cada versión, sin cambios, con SHA256SUMS.txt
+https://agent.stella.org.pe/stella-sign-agent/latest/stella-sign-agent-windows-x64-setup.exe
+https://agent.stella.org.pe/stella-sign-agent/latest/stella-sign-agent-macos-universal.pkg
+https://agent.stella.org.pe/stella-sign-agent/latest/stella-sign-agent-linux-x64.tar.gz
+https://agent.stella.org.pe/stella-sign-agent/latest.json     versión, URL y SHA-256 de cada instalador
+https://agent.stella.org.pe/stella-sign-agent/v0.2.0/...       cada versión, sin cambios, con SHA256SUMS.txt
 ```
 
 Las páginas pueden armar el enlace con `StellaSign.installerUrl(R2_PUBLIC_URL)` del cliente
@@ -94,19 +101,22 @@ los sube a R2.
 
 ### Una sola vez: Cloudflare R2 y GitHub
 
-1. **Bucket:** Cloudflare → R2 → _Create bucket_ (por ejemplo `unsch-descargas`).
+1. **Bucket:** Cloudflare → R2 → _Create bucket_ (por ejemplo `stella-sign-agent`).
 2. **Acceso público:** en el bucket, _Settings → Custom Domains → Connect domain_
-   (`descargas.unsch.edu.pe`; el dominio tiene que estar en Cloudflare). No uses la URL
+   (`agent.stella.org.pe`; el dominio tiene que estar en Cloudflare, `stella.org.pe` ya lo está). No uses la URL
    `r2.dev`, que es solo para pruebas y tiene límites.
 3. **Token de escritura:** R2 → _Manage API tokens → Create API token_, permiso **Object Read &
    Write** solo para ese bucket. Anota el _Access Key ID_, el _Secret Access Key_ y el
    _Account ID_.
 4. **GitHub** → _Settings → Secrets and variables → Actions_:
    - Secretos: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`.
-   - Variables: `R2_BUCKET` (`unsch-descargas`), `R2_PUBLIC_URL` (`https://descargas.unsch.edu.pe`),
+   - Variables: `R2_BUCKET` (`stella-sign-agent`), `R2_PUBLIC_URL` (`https://agent.stella.org.pe`),
      `AGENT_ALLOWED_ORIGINS` (`https://certificados.unsch.edu.pe,https://intranet.unsch.edu.pe`)
      y, opcional, `AGENT_TSA_URL`.
-5. Si una página lee `latest.json` desde el navegador, agrega en el bucket una regla CORS con
+5. **Página de descargas en la raíz:** R2 no sirve `index.html` en `/` por sí solo. En
+   Cloudflare → `stella.org.pe` → _Rules → Transform Rules → URL Rewrite Rules_, crea una regla:
+   si _Hostname_ es `agent.stella.org.pe` y _URI Path_ es `/`, reescribir la ruta a `/index.html`.
+6. Si una página de otro dominio lee `latest.json` desde el navegador, agrega en el bucket una regla CORS con
    `GET` para esos orígenes. Los enlaces de descarga no la necesitan.
 
 Sin los secretos de R2 la release se publica igual en GitHub y la CI avisa que no subió nada a
@@ -123,6 +133,23 @@ git tag -a vX.Y.Z -m "stella-sign X.Y.Z" && git push origin vX.Y.Z
 ```
 
 El tag tiene que coincidir con la versión de `Cargo.toml`, si no la CI falla.
+
+### Cambio de dominio
+
+Cuando haya un subdominio de la universidad (por ejemplo `agent.unsch.edu.pe`):
+
+1. En el mismo bucket, _Settings → Custom Domains → Connect domain_ con el dominio nuevo, y
+   la misma regla de reescritura de `/` a `/index.html` para ese dominio. Deja
+   conectado también `agent.stella.org.pe` durante la transición: los dos sirven los mismos
+   archivos, así que los enlaces viejos siguen funcionando.
+2. En GitHub, cambia la variable `R2_PUBLIC_URL` al dominio nuevo. Desde la siguiente versión,
+   `latest.json` apunta ahí.
+3. En cada sistema que muestre el enlace de descarga, cambia la URL que pasa a
+   `StellaSign.installerUrl(...)`.
+4. Cuando ningún sistema use ya el dominio viejo, desconéctalo del bucket.
+
+El agente instalado en las PC no depende de ese dominio (no se actualiza solo), así que no hay
+que reinstalar nada.
 
 ### Construir a mano
 
