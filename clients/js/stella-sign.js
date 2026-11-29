@@ -1,6 +1,6 @@
 // Minimal stella-sign client for browsers and Node >= 18 (fetch + FormData). No dependencies.
 //
-//   const agent = new StellaSign("http://127.0.0.1:8765");          // browser → local agent
+//   const agent = new StellaSign("http://127.0.0.1:8790");          // browser → local agent
 //   const server = new StellaSign(url, { apiKey });                 // backend → server (never in a browser)
 
 export class StellaSignError extends Error {

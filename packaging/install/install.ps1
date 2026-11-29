@@ -37,10 +37,10 @@
 
   foreach ($n in 1..10) {
     try {
-      Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 'http://127.0.0.1:8765/health' | Out-Null
-      Write-Host "Listo: el agente $($latest.version) está en ejecución (http://127.0.0.1:8765/health)."
+      Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 'http://127.0.0.1:8790/health' | Out-Null
+      Write-Host "Listo: el agente $($latest.version) está en ejecución (http://127.0.0.1:8790/health)."
       return
     } catch { Start-Sleep -Seconds 1 }
   }
-  Write-Host 'Instalado. El agente se inicia con la sesión; si no responde en http://127.0.0.1:8765/health, cierre y vuelva a abrir la sesión.'
+  Write-Host 'Instalado. El agente se inicia con la sesión; si no responde en http://127.0.0.1:8790/health, cierre y vuelva a abrir la sesión.'
 }

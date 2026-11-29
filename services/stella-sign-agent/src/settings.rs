@@ -104,7 +104,7 @@ mod tests {
         }
         .load()
         .unwrap();
-        assert_eq!((s.agent.host.as_str(), s.agent.port), ("127.0.0.1", 8765));
+        assert_eq!((s.agent.host.as_str(), s.agent.port), ("127.0.0.1", 8790));
         assert!(s.agent.confirm_signing);
     }
 }

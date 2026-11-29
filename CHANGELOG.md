@@ -3,6 +3,28 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con
 [SemVer](https://semver.org/lang/es/).
 
+## [0.3.0] - 2026-11-29
+
+Puerto propio para el agente y desinstalación con un comando.
+
+### Agregado
+
+- **Desinstalación con un comando**: `curl -fsSL https://agent.stella.org.pe/uninstall.sh | sh`
+  (macOS y Linux) e `irm https://agent.stella.org.pe/uninstall.ps1 | iex` (Windows). Detienen el
+  agente, lo quitan del inicio de sesión y conservan la configuración y la auditoría de cada
+  usuario. También en la página de descarga, y la CI los prueba tras instalar en cada PR.
+
+### Corregido
+
+- Linux: actualizar no detenía el agente anterior (`pkill -x` no coincide con nombres de más
+  de 15 caracteres), y el nuevo no podía usar el puerto.
+
+### Cambiado
+
+- **Puerto del agente: `8790`** (antes `8765`). El `8765` lo usa también el agente del SGD
+  (`tramitedoc-agent`), y con los dos instalados stella-sign no arrancaba («Address already in
+  use»). Los sistemas que llaman al agente deben usar `http://127.0.0.1:8790`.
+
 ## [0.2.1] - 2026-11-29
 
 Instalación del agente con un comando, sin los avisos de Gatekeeper ni SmartScreen.
@@ -91,6 +113,7 @@ Primera versión del firmador digital PAdES de la UNSCH.
 - Documentación: README, guía de integración (`docs/integration.md`), contrato OpenAPI y
   cliente JavaScript (`clients/js/stella-sign.js`).
 
+[0.3.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.3.0
 [0.2.1]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.2.1
 [0.2.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.2.0
 [0.1.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.1.0
