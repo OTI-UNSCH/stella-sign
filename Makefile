@@ -141,7 +141,7 @@ test/out:
 	$(CARGO) test -p stella-sign-server --test api --locked
 	@ls -1 target/test-out/
 
-# Regenera los PDF de prueba con guías (testdata/pdf/vertical.pdf y horizontal.pdf)
+# Regenera los PDF de prueba (en inglés) con guías: testdata/pdf/vertical.pdf y horizontal.pdf
 test/pdfs:
 	python3 -I scripts/make-test-pdfs.py
 
