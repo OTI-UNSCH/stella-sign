@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Agente de firma digital · UNSCH</title>
+<link rel="icon" href="logo.png">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f7f9, #14161a);
+    --card: light-dark(#ffffff, #1d2026);
+    --text: light-dark(#1b1f24, #e7e9ee);
+    --muted: light-dark(#5a6270, #a3abb8);
+    --line: light-dark(#dde1e7, #323741);
+    --brand: light-dark(#7a1424, #e58a98);
+    --brand-text: light-dark(#ffffff, #2a0a10);
+    accent-color: var(--brand);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  header { display: flex; gap: 1rem; align-items: center; margin-bottom: 2rem; }
+  header img { width: 64px; height: 64px; object-fit: contain; }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: 0; }
+  header p { margin: .25rem 0 0; color: var(--muted); }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+  .primary {
+    display: inline-block; background: var(--brand); color: var(--brand-text); text-decoration: none;
+    font-weight: 600; padding: .8rem 1.25rem; border-radius: 8px;
+  }
+  .primary:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+  .meta { color: var(--muted); font-size: .9rem; margin: .75rem 0 0; }
+  ul.files { list-style: none; padding: 0; margin: 0; }
+  ul.files li { padding: .6rem 0; border-top: 1px solid var(--line); }
+  ul.files li:first-child { border-top: 0; }
+  a { color: var(--brand); }
+  code { font: .85em ui-monospace, "SF Mono", Consolas, monospace; overflow-wrap: anywhere; }
+  details { border-top: 1px solid var(--line); padding: .6rem 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  ol { padding-left: 1.25rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="logo.png" alt="" width="64" height="64">
+    <div>
+      <h1>Agente de firma digital</h1>
+      <p>Universidad Nacional de San Cristóbal de Huamanga</p>
+    </div>
+  </header>
+
+  <section aria-labelledby="descarga">
+    <h2 id="descarga">Descargar</h2>
+    <p>Permite firmar documentos en los sistemas de la universidad con su <strong>DNIe</strong>
+      o con el <strong>certificado digital instalado en su equipo</strong>.</p>
+    <p id="recomendado" hidden><a class="primary" id="boton" href="#"></a></p>
+    <p id="sin-soporte" hidden>El agente funciona en computadoras con Windows, macOS o Linux;
+      no en celulares ni tabletas.</p>
+    <p class="meta" id="version" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="todos">
+    <h2 id="todos">Todos los instaladores</h2>
+    <ul class="files">
+      <li><a data-os="windows" href="stella-sign-agent/latest/stella-sign-agent-windows-x64-setup.exe">Windows 10/11 (64 bits)</a>
+        <div class="meta"><code data-sha="windows"></code></div></li>
+      <li><a data-os="macos" href="stella-sign-agent/latest/stella-sign-agent-macos-universal.pkg">macOS 11 o superior (Intel y Apple Silicon)</a>
+        <div class="meta"><code data-sha="macos"></code></div></li>
+      <li><a data-os="linux" href="stella-sign-agent/latest/stella-sign-agent-linux-x64.tar.gz">Linux (64 bits)</a>
+        <div class="meta"><code data-sha="linux"></code></div></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="instalar">
+    <h2 id="instalar">Cómo instalar</h2>
+    <details data-os="windows">
+      <summary>Windows</summary>
+      <ol>
+        <li>Ejecute el archivo descargado. No necesita ser administrador.</li>
+        <li>Si aparece <em>"Windows protegió su PC"</em>, elija <strong>Más información → Ejecutar de todas formas</strong>.</li>
+        <li>Para el DNIe instale también el controlador del DNIe de RENIEC y conecte el lector.</li>
+      </ol>
+    </details>
+    <details data-os="macos">
+      <summary>macOS</summary>
+      <ol>
+        <li>Abra el archivo <code>.pkg</code> y siga los pasos (pide la contraseña del equipo).</li>
+        <li>Si macOS no lo deja abrir, vaya a <strong>Configuración del Sistema → Privacidad y seguridad → Abrir de todos modos</strong>.</li>
+      </ol>
+    </details>
+    <details data-os="linux">
+      <summary>Linux</summary>
+      <ol>
+        <li>En una terminal: <code>tar xzf stella-sign-agent-*-linux-x64.tar.gz &amp;&amp; cd stella-sign-agent-*/ &amp;&amp; ./install.sh</code></li>
+        <li>Para el DNIe: <code>pcscd</code> y el controlador del lector. Para el diálogo de confirmación: <code>zenity</code> o <code>kdialog</code>.</li>
+      </ol>
+    </details>
+    <p class="meta">El agente se inicia solo con la sesión. Para comprobarlo abra
+      <a href="http://127.0.0.1:8765/health">http://127.0.0.1:8765/health</a>.
+      La primera vez que un sistema de la universidad lo use, el navegador puede pedir permiso
+      para acceder a la red local: acéptelo. Cada firma se confirma en una ventana del agente.</p>
+  </section>
+</main>
+<script type="module">
+  const names = { windows: "Windows", macos: "macOS", linux: "Linux" };
+  const ua = navigator.userAgent;
+  const os = /Windows/i.test(ua) ? "windows"
+    : /Android|iPhone|iPad/i.test(ua) ? null
+    : /Macintosh|Mac OS X/i.test(ua) ? "macos"
+    : /Linux/i.test(ua) ? "linux" : null;
+
+  const link = (k) => document.querySelector(`a[data-os="${k}"]`);
+  if (os) {
+    const btn = document.getElementById("boton");
+    btn.href = link(os).href;
+    btn.textContent = `Descargar para ${names[os]}`;
+    document.getElementById("recomendado").hidden = false;
+    document.querySelector(`details[data-os="${os}"]`).open = true;
+  } else {
+    document.getElementById("sin-soporte").hidden = false;
+  }
+
+  try {
+    const res = await fetch("stella-sign-agent/latest.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    const latest = await res.json();
+    document.getElementById("version").textContent =
+      `Versión ${latest.version} · publicada el ${new Date(latest.published).toLocaleDateString("es-PE", { dateStyle: "long" })}`;
+    for (const [k, f] of Object.entries(latest.installers ?? {})) {
+      const sha = document.querySelector(`[data-sha="${k}"]`);
+      if (sha) sha.textContent = `SHA-256 ${f.sha256}`;
+    }
+  } catch {
+    // The stable latest/ links work without it.
+  }
+</script>
+</body>
+</html>

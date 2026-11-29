@@ -58,6 +58,7 @@ Requisitos: Rust estable ≥ 1.88. En Linux, `libpcsclite-dev` para compilar el 
 | Documento                                        | Contenido                                                         |
 | ------------------------------------------------ | ----------------------------------------------------------------- |
 | [`docs/integracion.md`](docs/integracion.md)     | Cómo lo integra un sistema: servidor a servidor y navegador→agente |
+| [`docs/agente.md`](docs/agente.md)               | Agente: instaladores, descargas en R2, configuración y versiones  |
 | [`docs/openapi.yaml`](docs/openapi.yaml)         | Contrato de la API `/v1`                                          |
 | [`config/server.toml`](config/server.toml)       | Todas las claves del servidor con su valor por defecto            |
 | [`config/agent.toml`](config/agent.toml)         | Todas las claves del agente                                       |

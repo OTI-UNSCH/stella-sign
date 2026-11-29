@@ -1,0 +1,10 @@
+#!/bin/sh
+# Starts the agent for the logged-in user now; launchd starts it at every later login.
+PLIST=/Library/LaunchAgents/pe.edu.unsch.stella-sign-agent.plist
+chown root:wheel "$PLIST"
+chmod 644 "$PLIST"
+uid=$(stat -f %u /dev/console)
+if [ "$uid" -gt 0 ]; then
+  launchctl bootstrap "gui/$uid" "$PLIST" 2>/dev/null || launchctl kickstart -k "gui/$uid/pe.edu.unsch.stella-sign-agent" || true
+fi
+exit 0

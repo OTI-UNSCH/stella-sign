@@ -1,0 +1,155 @@
+# Instaladores del agente (Windows, macOS, Linux). En un tag v* los adjunta a la release de
+# GitHub y los publica en Cloudflare R2; en PR solo comprueba que se construyen.
+#
+# Configuración: .env.example (se sube con `make github/config`). Variables del repositorio
+# (Settings → Secrets and variables → Actions → Variables; también se aceptan como secretos):
+#   AGENT_ALLOWED_ORIGINS  https://*.unsch.edu.pe (todos los subdominios; separar con comas)
+#   AGENT_TSA_URL          (opcional) sello de tiempo por defecto del agente
+#   R2_BUCKET              nombre del bucket
+#   R2_PUBLIC_URL          https://agent.stella.org.pe (dominio público del bucket)
+# Secretos: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (token de R2 con escritura
+# solo en ese bucket). Sin ellos no se sube nada a R2.
+name: Agent installers
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "packaging/**"
+      - "services/stella-sign-agent/**"
+      - ".github/workflows/agent-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AGENT_ALLOWED_ORIGINS: ${{ vars.AGENT_ALLOWED_ORIGINS || secrets.AGENT_ALLOWED_ORIGINS }}
+  AGENT_TSA_URL: ${{ vars.AGENT_TSA_URL || secrets.AGENT_TSA_URL }}
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            target: package/windows
+          - name: macos
+            os: macos-latest
+            target: package/macos
+          # The oldest supported runner: the binary needs the build machine's glibc or newer.
+          - name: linux
+            os: ubuntu-22.04
+            target: package/linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.name == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: installer
+      - name: Inno Setup
+        if: matrix.name == 'windows'
+        run: choco install innosetup -y --no-progress
+      - name: PC/SC (DNIe)
+        if: matrix.name == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libpcsclite-dev
+      - name: make ${{ matrix.target }}
+        shell: bash
+        run: |
+          if [[ $GITHUB_REF == refs/tags/* && -z $AGENT_ALLOWED_ORIGINS ]]; then
+            echo "::error::falta la variable AGENT_ALLOWED_ORIGINS: el agente publicado no serviría a ningún sitio"
+            exit 1
+          fi
+          [ "${{ matrix.name }}" = windows ] && export PATH="/c/Program Files (x86)/Inno Setup 6:$PATH"
+          make ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-${{ matrix.name }}
+          path: |
+            dist/*.exe
+            dist/*.pkg
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Versión
+        id: v
+        run: |
+          v=$(make -s version)
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error::el tag $GITHUB_REF_NAME no coincide con la versión $v de Cargo.toml"; exit 1; }
+          echo "version=$v" >>"$GITHUB_OUTPUT"
+      - name: Checksums y latest.json
+        env:
+          V: ${{ steps.v.outputs.version }}
+          BASE: ${{ vars.R2_PUBLIC_URL || secrets.R2_PUBLIC_URL }}
+        run: |
+          cd dist
+          sha256sum *.exe *.pkg *.tar.gz >SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          base="${BASE%/}/stella-sign-agent/v$V"
+          entry() { printf '"%s": {"file": "%s", "url": "%s/%s", "sha256": "%s"}' "$1" "$2" "$base" "$2" "$(sha256sum "$2" | cut -d' ' -f1)"; }
+          {
+            echo "{"
+            echo "  \"version\": \"$V\","
+            echo "  \"published\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\","
+            echo "  \"installers\": {"
+            echo "    $(entry windows stella-sign-agent-$V-windows-x64-setup.exe),"
+            echo "    $(entry macos stella-sign-agent-$V-macos-universal.pkg),"
+            echo "    $(entry linux stella-sign-agent-$V-linux-x64.tar.gz)"
+            echo "  }"
+            echo "}"
+          } >latest.json
+          jq . latest.json
+      - name: Release de GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "stella-sign ${GITHUB_REF_NAME#v}" --notes "Ver CHANGELOG.md"
+          gh release upload "$GITHUB_REF_NAME" dist/*.exe dist/*.pkg dist/*.tar.gz dist/SHA256SUMS.txt --clobber
+      - name: Cloudflare R2
+        env:
+          V: ${{ steps.v.outputs.version }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          # R2 does not take the checksum headers newer AWS CLIs send by default.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || secrets.R2_BUCKET }}
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$R2_ACCOUNT_ID" ] || [ -z "$R2_BUCKET" ]; then
+            echo "::warning::faltan R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY o R2_BUCKET: no se publica en R2"
+            exit 0
+          fi
+          s3() { aws s3 --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" "$@"; }
+          dest="s3://$R2_BUCKET/stella-sign-agent"
+          # Versioned files never change; latest/ always points at the newest release.
+          for f in dist/*.exe dist/*.pkg dist/*.tar.gz dist/SHA256SUMS.txt; do
+            s3 cp "$f" "$dest/v$V/$(basename "$f")" --cache-control "public, max-age=31536000, immutable"
+          done
+          latest() { s3 cp "$1" "$dest/latest/$2" --cache-control "no-cache"; }
+          latest "dist/stella-sign-agent-$V-windows-x64-setup.exe" stella-sign-agent-windows-x64-setup.exe
+          latest "dist/stella-sign-agent-$V-macos-universal.pkg" stella-sign-agent-macos-universal.pkg
+          latest "dist/stella-sign-agent-$V-linux-x64.tar.gz" stella-sign-agent-linux-x64.tar.gz
+          s3 cp dist/latest.json "$dest/latest.json" --cache-control "no-cache" --content-type application/json
+          # Download page at the bucket root (packaging/download).
+          s3 cp packaging/download/index.html "s3://$R2_BUCKET/index.html" --cache-control "no-cache" --content-type "text/html; charset=utf-8"
+          s3 cp assets/logo.png "s3://$R2_BUCKET/logo.png" --cache-control "public, max-age=86400"

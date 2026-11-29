@@ -3,6 +3,36 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con
 [SemVer](https://semver.org/lang/es/).
 
+## [0.2.0] - 2026-11-29
+
+Agente instalable y distribución pública de los instaladores.
+
+### Agregado
+
+- **Instaladores del agente**:
+  - Windows: por usuario, sin administrador (Inno Setup).
+  - macOS: `.pkg` universal con un LaunchAgent por sesión.
+  - Linux: `.tar.gz` con `install.sh` y arranque XDG.
+  - Todos arrancan con la sesión y traen la configuración institucional (`agent.toml` junto
+    al ejecutable). Cada PC puede reemplazarla con `agent.local.toml`.
+- **Orígenes con comodín**: `allowed_origins` acepta `https://*.unsch.edu.pe` (cualquier
+  subdominio; no el dominio raíz, otro esquema ni otro puerto). Los instaladores publicados
+  lo traen, así que un sistema nuevo de la universidad usa el agente sin otra versión.
+- **Publicación**: la CI construye los tres instaladores, y en cada tag los adjunta a la
+  release de GitHub y los publica en Cloudflare R2 (`https://agent.stella.org.pe`), con
+  `latest/`, `latest.json` y `SHA256SUMS.txt`.
+- **Página de descarga** en la raíz del dominio: ofrece el instalador del sistema del
+  visitante, con versión, SHA-256 y pasos de instalación.
+- **Cliente JS**: `status()` del agente e `installerUrl()` para el aviso de descarga.
+- `make package/{macos,linux,windows}`, `.env.example` y `make github/config` para configurar
+  la CI.
+- Documentación: instalación del agente, configuración paso a paso de R2 y GitHub, y flujo del
+  sistema de certificados.
+
+### Corregido
+
+- `AGENT_ALLOWED_ORIGINS` vacío con bash 3.2 (macOS). Los tags fallan si falta la variable.
+
 ## [0.1.0] - 2026-11-28
 
 Primera versión del firmador digital PAdES de la UNSCH.
@@ -45,4 +75,5 @@ Primera versión del firmador digital PAdES de la UNSCH.
 - Documentación: README, guía de integración (`docs/integracion.md`), contrato OpenAPI y
   cliente JavaScript (`clients/js/stella-sign.js`).
 
+[0.2.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.2.0
 [0.1.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.1.0
