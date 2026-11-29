@@ -125,7 +125,8 @@ jobs:
           if (Test-Path "$env:LOCALAPPDATA\Programs\stella-sign\stella-sign-agent.exe") { throw 'quedó el ejecutable' }
           if (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name StellaSignAgent -ErrorAction SilentlyContinue) { throw 'quedó el inicio con la sesión' }
           $out = Get-Content -Raw -Encoding UTF8 packaging/install/uninstall.ps1 | Invoke-Expression 6>&1 | Out-String
-          if ($out -notmatch 'no está instalado') { throw "segunda desinstalación: $out" }
+          # ASCII only: Windows PowerShell 5.1 reads this step as ANSI.
+          if ($out -notmatch 'no est. instalado') { throw "second uninstall: $out" }
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
