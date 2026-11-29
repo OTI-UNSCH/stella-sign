@@ -19,7 +19,7 @@ MARGIN = 28.0  # sign-stamp placement::MARGIN
 GAP = 6.0  # sign-stamp placement::GAP
 STAMP_W = 190.0  # [stamp] width
 STAMP_H = 43.0  # approx. height of a default stamp (5 lines of 6.5 pt); it follows the text
-MARKER = "TEXTO-ORIGINAL"  # tests replace it to prove tampering is detected
+MARKER = "ORIGINAL-TEXT"  # tests replace it to prove tampering is detected
 
 
 def text_bytes(s):
@@ -109,16 +109,16 @@ def page(w, h, title):
     c.color(0.9, 0.5, 0.1)
     c.color(0.9, 0.5, 0.1, stroke=False)
     c.rect(MARGIN, MARGIN, w - 2 * MARGIN, h - 2 * MARGIN)
-    c.text(MARGIN + 2, h - MARGIN - 8, "margen 28 pt (ubicación automática)", 6)
+    c.text(MARGIN + 2, h - MARGIN - 8, "28 pt margin (automatic placement)", 6)
     slots, cols = auto_slots(w, h, 0)
     slots, cols = auto_slots(w, h, cols + 1)
     c.color(0.1, 0.6, 0.3)
     c.color(0.1, 0.6, 0.3, stroke=False)
     for i, (x, y) in enumerate(slots, 1):
         c.rect(x, y, STAMP_W, STAMP_H)
-        c.text(x + 3, y + STAMP_H - 9, f"firma automática {i}", 7, bold=True)
+        c.text(x + 3, y + STAMP_H - 9, f"automatic signature {i}", 7, bold=True)
         fx, fy = x / w, (h - y - STAMP_H) / h
-        c.text(x + 3, y + 4, f"x {fx:.3f}  y {fy:.3f}  ({n(STAMP_W)} pt de ancho)", 5.5)
+        c.text(x + 3, y + 4, f"x {fx:.3f}  y {fy:.3f}  ({n(STAMP_W)} pt wide)", 5.5)
     c.raw("[] 0 d")
 
     # Explanation.
@@ -127,18 +127,18 @@ def page(w, h, title):
     left = w * 0.12
     lines = [
         (title, 13, True),
-        ("PDF de prueba de stella-sign. Sin valor legal.", 8, False),
-        (f"Página única, {n(w)} x {n(h)} pt.", 8, False),
+        ("stella-sign test PDF. No legal value.", 8, False),
+        (f"Single page, {n(w)} x {n(h)} pt.", 8, False),
         ("", 6, False),
-        ("Guías:", 8, True),
-        ("azul: x / y de \"placements\", fracción de la página desde ARRIBA a la izquierda", 7, False),
-        ("gris: puntos PDF cada 50 pt (origen abajo a la izquierda)", 7, False),
-        ("naranja: margen de la ubicación automática", 7, False),
-        ("verde: lugares que van ocupando las firmas automáticas, en orden", 7, False),
+        ("Guides:", 8, True),
+        ("blue: x / y of \"placements\", page fraction from the TOP-left corner", 7, False),
+        ("grey: PDF points every 50 pt (origin bottom-left)", 7, False),
+        ("orange: automatic placement margin", 7, False),
+        ("green: slots filled by automatic signatures, in order", 7, False),
         ("", 6, False),
-        ("Ejemplo: {\"placements\": [{\"page\": 1, \"x\": 0.1, \"y\": 0.1}, {\"page\": \"last\"}]}", 7, False),
+        ("Example: {\"placements\": [{\"page\": 1, \"x\": 0.1, \"y\": 0.1}, {\"page\": \"last\"}]}", 7, False),
         ("", 6, False),
-        (f"Contenido firmado: {MARKER}", 7, False),
+        (f"Signed content: {MARKER}", 7, False),
     ]
     # White panel so the guides do not cross the text.
     width = max(len(s) * size * 0.5 for s, size, _ in lines) + 16
@@ -189,8 +189,8 @@ def main():
     os.makedirs(root, exist_ok=True)
     w, h = A4
     for name, size, title in [
-        ("vertical.pdf", (w, h), "A4 vertical"),
-        ("horizontal.pdf", (h, w), "A4 horizontal"),
+        ("vertical.pdf", (w, h), "A4 portrait"),
+        ("horizontal.pdf", (h, w), "A4 landscape"),
     ]:
         path = os.path.normpath(os.path.join(root, name))
         with open(path, "wb") as f:

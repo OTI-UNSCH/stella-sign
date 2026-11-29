@@ -100,10 +100,10 @@ async fn detects_tampering_inside_the_signed_range() {
     .await;
     // The test PDFs carry this marker in an uncompressed content stream.
     let i = bytes
-        .windows(14)
-        .position(|w| w == b"TEXTO-ORIGINAL")
+        .windows(13)
+        .position(|w| w == b"ORIGINAL-TEXT")
         .unwrap();
-    bytes[i..i + 14].copy_from_slice(b"TEXTO-ALTERADO");
+    bytes[i..i + 13].copy_from_slice(b"TAMPERED-TEXT");
     let r = &validate::validate(&bytes, &ctx(vec![root()]))
         .await
         .unwrap()[0];
