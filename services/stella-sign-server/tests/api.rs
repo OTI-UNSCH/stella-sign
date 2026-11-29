@@ -33,20 +33,21 @@ async fn start() -> Server {
     let dir = tempfile::tempdir().unwrap();
     let pki = repo().join("testdata/test/pki");
     std::fs::write(dir.path().join("pfx-pass"), "prueba123\n").unwrap();
+    // Literal strings ('…'): Windows paths contain backslashes, which TOML basic strings treat as escapes.
     let toml = format!(
         r#"
 [signing]
-trust_anchors = ["{root}"]
+trust_anchors = ['{root}']
 validation_online = false
 default_certificate = "unsch"
 
 [audit]
-path = "{audit}"
+path = '{audit}'
 
 [[certificates]]
 id = "unsch"
-pfx = "{pfx}"
-password_file = "{pass}"
+pfx = '{pfx}'
+password_file = '{pass}'
 
 [[clients]]
 id = "sga"
