@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stops the agent of the logged-in user before replacing it.
+PLIST=/Library/LaunchAgents/pe.edu.unsch.stella-sign-agent.plist
+uid=$(stat -f %u /dev/console)
+if [ "$uid" -gt 0 ] && [ -f "$PLIST" ]; then
+  launchctl bootout "gui/$uid" "$PLIST" 2>/dev/null || true
+fi
+exit 0

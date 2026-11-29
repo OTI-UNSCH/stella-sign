@@ -13,7 +13,8 @@ OTLP_GRPC ?= 4317
 .DEFAULT_GOAL := help
 .PHONY: help version dev/setup run/server run/agent dev build release check fmt fmt/fix lint arch test \
         test/out test/pdfs config/check key/generate key/hash docker/build docker/run \
-        observability/up observability/down doc clean
+        observability/up observability/down doc clean \
+        package/config package/macos package/linux package/windows
 
 # Información
 help:
@@ -75,6 +76,35 @@ release:
 	@for b in stella-sign-server stella-sign-agent; do \
 	  src=target/release/$$b; test -f $$src.exe && src=$$src.exe; \
 	  cp $$src $(DIST)/; echo "$(DIST)/$$(basename $$src)"; done
+
+# Instaladores del agente en dist/ (AGENT_ALLOWED_ORIGINS="https://a.unsch.edu.pe,https://b.unsch.edu.pe")
+package/config:
+	@packaging/agent-config.sh $(DIST)/agent.toml
+
+package/macos: package/config
+	$(CARGO) build --release --locked -p stella-sign-agent --target aarch64-apple-darwin
+	$(CARGO) build --release --locked -p stella-sign-agent --target x86_64-apple-darwin
+	@mkdir -p target/universal
+	lipo -create -output target/universal/stella-sign-agent \
+	  target/aarch64-apple-darwin/release/stella-sign-agent target/x86_64-apple-darwin/release/stella-sign-agent
+	@packaging/macos/build-pkg.sh $(VERSION) target/universal/stella-sign-agent $(DIST)/agent.toml $(DIST)
+
+package/linux: package/config
+	$(CARGO) build --release --locked -p stella-sign-agent
+	@rm -rf $(DIST)/stella-sign-agent-$(VERSION)-linux-x64 && mkdir -p $(DIST)/stella-sign-agent-$(VERSION)-linux-x64
+	@cp target/release/stella-sign-agent $(DIST)/agent.toml packaging/linux/install.sh $(DIST)/stella-sign-agent-$(VERSION)-linux-x64/
+	tar -C $(DIST) -czf $(DIST)/stella-sign-agent-$(VERSION)-linux-x64.tar.gz stella-sign-agent-$(VERSION)-linux-x64
+	@rm -rf $(DIST)/stella-sign-agent-$(VERSION)-linux-x64
+	@echo $(DIST)/stella-sign-agent-$(VERSION)-linux-x64.tar.gz
+
+# En Windows (Git Bash) con Inno Setup 6 (ISCC en el PATH)
+package/windows: package/config
+	$(CARGO) build --release --locked -p stella-sign-agent
+	MSYS2_ARG_CONV_EXCL='*' ISCC /DAppVersion=$(VERSION) \
+	  /DBinDir="$$(cygpath -w "$$PWD/target/release")" \
+	  /DConfigFile="$$(cygpath -w "$$PWD/$(DIST)/agent.toml")" \
+	  /DOutDir="$$(cygpath -w "$$PWD/$(DIST)")" \
+	  "$$(cygpath -w "$$PWD/packaging/windows/stella-sign-agent.iss")"
 
 # Calidad (lo mismo que la CI): formato, clippy, arquitectura hexagonal y pruebas
 check: fmt lint arch test
