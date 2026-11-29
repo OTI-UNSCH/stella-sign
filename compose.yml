@@ -1,0 +1,37 @@
+# Desarrollo: observabilidad local y, opcionalmente, el servidor en contenedor.
+#   make observability/up   → Grafana + colector OTLP (trazas, métricas, logs)
+#   docker compose up -d stella-sign-server
+services:
+  otel-lgtm:
+    image: grafana/otel-lgtm:latest
+    ports:
+      - "3000:3000"   # Grafana (admin/admin)
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/api/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  stella-sign-server:
+    build: .
+    image: stella-sign-server:latest
+    profiles: ["server"]
+    ports:
+      - "8080:8080"
+    environment:
+      STELLA_ENV: production
+      STELLA__TELEMETRY__OTLP__ENABLED: "true"
+      STELLA__TELEMETRY__OTLP__ENDPOINT: http://otel-lgtm:4317
+      # Contraseña del .pfx (referenciada por password_env en la config).
+      STELLA_PFX_UNSCH_PASSWORD: ${STELLA_PFX_UNSCH_PASSWORD:-}
+    volumes:
+      - ./config/server.production.toml:/app/config/server.production.toml:ro
+      - ./certs:/app/certs:ro
+      - stella-data:/app/data
+    depends_on:
+      otel-lgtm:
+        condition: service_healthy
+
+volumes:
+  stella-data:
