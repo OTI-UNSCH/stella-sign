@@ -12,7 +12,6 @@ sign-domain.workspace = true
 sign-application.workspace = true
 sign-http.workspace = true
 sign-os.workspace = true
-sign-dnie.workspace = true
 sign-platform.workspace = true
 sign-runtime.workspace = true
 axum.workspace = true
@@ -20,6 +19,10 @@ serde.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 clap.workspace = true
+
+# On Windows the DNIe is reached through the MY store (RENIEC minidriver).
+[target.'cfg(not(windows))'.dependencies]
+sign-dnie.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 sign-certstore-macos.workspace = true
