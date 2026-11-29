@@ -7,19 +7,20 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[dependencies]
+# The store only exists on Windows: elsewhere the crate is empty.
+[target.'cfg(windows)'.dependencies]
 sign-domain.workspace = true
 sign-x509.workspace = true
 tokio.workspace = true
 tracing.workspace = true
-
-[target.'cfg(windows)'.dependencies]
 windows-sys.workspace = true
 
 [dev-dependencies]
 rsa.workspace = true
 p256.workspace = true
 sha2.workspace = true
+
+[target.'cfg(windows)'.dev-dependencies]
 tokio.workspace = true
 
 [lints]
