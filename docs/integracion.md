@@ -5,20 +5,20 @@ Guía para los equipos que integran un sitio o plataforma de la UNSCH. Contrato 
 
 ## ¿Servidor o agente?
 
-| Necesito…                                                                  | Uso                  |
-| -------------------------------------------------------------------------- | -------------------- |
-| Firmar automáticamente con el certificado de la universidad (constancias, certificados, resoluciones generadas por el sistema) | **Servidor** `stella-sign-server` |
-| Que la persona firme con **su** DNIe o certificado personal                | **Agente** `stella-sign-agent` en su PC |
+| Necesito…                                                                                                                      | Uso                                     |
+| ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Firmar automáticamente con el certificado de la universidad (constancias, certificados, resoluciones generadas por el sistema) | **Servidor** `stella-sign-server`       |
+| Que la persona firme con **su** DNIe o certificado personal                                                                    | **Agente** `stella-sign-agent` en su PC |
 
 La API es la misma; cambian la URL y la autenticación:
 
-|              | Servidor                                  | Agente                                       |
-| ------------ | ----------------------------------------- | -------------------------------------------- |
-| URL          | `https://firma.unsch.edu.pe/v1/...`       | `http://127.0.0.1:8765/v1/...`               |
-| Quién llama  | El backend del sistema                    | La página web, desde el navegador            |
-| Autenticación | `Authorization: Bearer <API key>`        | El `Origin` de la página debe estar en `agent.allowed_origins` |
-| `certificate` | Perfil asignado (`unsch`); si el sistema tiene uno solo, se puede omitir | `id` devuelto por `GET /v1/certificates` |
-| Confirmación | No                                        | Diálogo del sistema operativo al usuario     |
+|               | Servidor                                                                 | Agente                                                         |
+| ------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| URL           | `https://firma.unsch.edu.pe/v1/...`                                      | `http://127.0.0.1:8765/v1/...`                                 |
+| Quién llama   | El backend del sistema                                                   | La página web, desde el navegador                              |
+| Autenticación | `Authorization: Bearer <API key>`                                        | El `Origin` de la página debe estar en `agent.allowed_origins` |
+| `certificate` | Perfil asignado (`unsch`); si el sistema tiene uno solo, se puede omitir | `id` devuelto por `GET /v1/certificates`                       |
+| Confirmación  | No                                                                       | Diálogo del sistema operativo al usuario                       |
 
 **Nunca** pongas la API key del servidor en código que corre en el navegador: el servidor se
 llama desde el backend.
@@ -27,21 +27,18 @@ llama desde el backend.
 
 `multipart/form-data` con:
 
-| Parte      | Tipo  | Obligatorio | Descripción                                   |
-| ---------- | ----- | ----------- | --------------------------------------------- |
-| `document` | PDF   | sí          | Documento a firmar (máx. `max_document_mb`)   |
-| `options`  | JSON  | no          | Opciones (abajo)                              |
-| `logo`     | PNG   | no          | Logo del sello solo para esta firma           |
+| Parte      | Tipo | Obligatorio | Descripción                                 |
+| ---------- | ---- | ----------- | ------------------------------------------- |
+| `document` | PDF  | sí          | Documento a firmar (máx. `max_document_mb`) |
+| `options`  | JSON | no          | Opciones (abajo)                            |
+| `logo`     | PNG  | no          | Logo del sello solo para esta firma         |
 
 ```json
 {
   "certificate": "unsch",
   "reason": "Constancia de estudios",
   "role": "Jefe de la Oficina de Registro Académico",
-  "placements": [
-    { "page": "last" },
-    { "page": 1, "x": 0.62, "y": 0.04 }
-  ],
+  "placements": [{ "page": "last" }, { "page": 1, "x": 0.62, "y": 0.04 }],
   "font": "liberation-sans",
   "font_size": 7,
   "logo": true,
@@ -50,24 +47,24 @@ llama desde el backend.
 }
 ```
 
-| Opción        | Valores                                                         | Por defecto |
-| ------------- | --------------------------------------------------------------- | ----------- |
-| `certificate` | perfil (servidor) o id de certificado (agente)                  | el único permitido / `default_certificate` |
-| `pin`         | PIN del DNIe (agente)                                           | `""`        |
-| `placements`  | lista de ubicaciones; **una firma por cada una** (abajo)        | una firma en el siguiente lugar libre de `stamp.default_page` |
-| `reason`      | motivo de la firma                                              | `Firma Digital` |
-| `role`        | cargo, impreso bajo el nombre                                   | `""`        |
-| `font`        | id de `GET /v1/fonts`                                           | `stamp.font` |
-| `font_size`   | 4–16 pt                                                         | `stamp.font_size` |
-| `logo`        | `false` = sin logo; si se envía la parte `logo` (PNG) se usa esa | logo configurado |
-| `watermark`   | `true`, `false`, o ausente = lo que diga el servidor            | config      |
-| `timestamp`   | `false` evita la TSA (PAdES-B-B)                                | `true`      |
+| Opción        | Valores                                                          | Por defecto                                                   |
+| ------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
+| `certificate` | perfil (servidor) o id de certificado (agente)                   | el único permitido / `default_certificate`                    |
+| `pin`         | PIN del DNIe (agente)                                            | `""`                                                          |
+| `placements`  | lista de ubicaciones; **una firma por cada una** (abajo)         | una firma en el siguiente lugar libre de `stamp.default_page` |
+| `reason`      | motivo de la firma                                               | `Firma Digital`                                               |
+| `role`        | cargo, impreso bajo el nombre                                    | `""`                                                          |
+| `font`        | id de `GET /v1/fonts`                                            | `stamp.font`                                                  |
+| `font_size`   | 4–16 pt                                                          | `stamp.font_size`                                             |
+| `logo`        | `false` = sin logo; si se envía la parte `logo` (PNG) se usa esa | logo configurado                                              |
+| `watermark`   | `true`, `false`, o ausente = lo que diga el servidor             | config                                                        |
+| `timestamp`   | `false` evita la TSA (PAdES-B-B)                                 | `true`                                                        |
 
 **Ubicación** (`placements[]`):
 
-| Campo  | Valores                                                                                  |
-| ------ | ---------------------------------------------------------------------------------------- |
-| `page` | número (1 = primera), `"first"` o `"last"`                                              |
+| Campo    | Valores                                                                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `page`   | número (1 = primera), `"first"` o `"last"`                                                                                                              |
 | `x`, `y` | esquina superior izquierda del sello, como fracción del ancho y alto de la página vista (0–1, desde arriba a la izquierda). Sin `x`/`y`: **automático** |
 
 En modo automático el sello ocupa el primer lugar libre empezando abajo a la derecha, de derecha
@@ -81,14 +78,14 @@ Perú. El ancho lo fija `stamp.width` y el alto depende del texto.
 
 **Respuesta** (200): el PDF firmado (`application/pdf`) con estas cabeceras:
 
-| Cabecera              | Ejemplo                         |
-| --------------------- | ------------------------------- |
+| Cabecera              | Ejemplo                                    |
+| --------------------- | ------------------------------------------ |
 | `Content-Disposition` | `attachment; filename="constancia[F].pdf"` |
-| `X-Signature-Level`   | `PAdES-B-LT`                    |
-| `X-Document-Sha256`   | hash del PDF firmado            |
-| `X-Signed-Pages`      | `1,2`                           |
-| `X-Watermarked`       | `true`                          |
-| `X-Trace-Id`          | para soporte                    |
+| `X-Signature-Level`   | `PAdES-B-LT`                               |
+| `X-Document-Sha256`   | hash del PDF firmado                       |
+| `X-Signed-Pages`      | `1,2`                                      |
+| `X-Watermarked`       | `true`                                     |
+| `X-Trace-Id`          | para soporte                               |
 
 Con `Accept: application/json` la respuesta es JSON, con el PDF en base64 en `document` y los
 mismos metadatos.
@@ -100,11 +97,11 @@ vez; con el agente y el DNIe eso significa **un PIN y una confirmación** para t
 
 `multipart/form-data` con:
 
-| Parte       | Tipo | Obligatorio | Descripción                                        |
-| ----------- | ---- | ----------- | -------------------------------------------------- |
-| `documents` | PDF  | sí, 1 o más | Repetir la parte por cada archivo                  |
-| `options`   | JSON | no          | Las mismas opciones de `/v1/sign`, para todos      |
-| `logo`      | PNG  | no          | Logo para todos los sellos del lote                |
+| Parte       | Tipo | Obligatorio | Descripción                                   |
+| ----------- | ---- | ----------- | --------------------------------------------- |
+| `documents` | PDF  | sí, 1 o más | Repetir la parte por cada archivo             |
+| `options`   | JSON | no          | Las mismas opciones de `/v1/sign`, para todos |
+| `logo`      | PNG  | no          | Logo para todos los sellos del lote           |
 
 Límites: `signing.max_batch_documents` documentos (100 por defecto) y `signing.max_batch_mb` MB
 en total (200 por defecto).
@@ -114,12 +111,12 @@ archivos se llaman igual, `nombre[F] (2).pdf`) y `resultado.json`:
 
 ```json
 {
-  "signed": 2, "failed": 1, "trace_id": "4bf92f35…",
+  "signed": 2,
+  "failed": 1,
+  "trace_id": "4bf92f35…",
   "documents": [
-    { "filename": "a.pdf", "status": "signed", "signed_filename": "a[F].pdf",
-      "sha256": "…", "level": "PAdES-B-B", "pages": [3], "watermarked": true },
-    { "filename": "roto.pdf", "status": "failed",
-      "error": { "type": "unsupported_document", "detail": "El documento no es un PDF" } },
+    { "filename": "a.pdf", "status": "signed", "signed_filename": "a[F].pdf", "sha256": "…", "level": "PAdES-B-B", "pages": [3], "watermarked": true },
+    { "filename": "roto.pdf", "status": "failed", "error": { "type": "unsupported_document", "detail": "El documento no es un PDF" } },
     { "filename": "b.pdf", "status": "signed", "signed_filename": "b[F].pdf", "…": "…" }
   ]
 }
@@ -147,7 +144,10 @@ Desde el navegador con el agente (DNIe del usuario):
 
 ```js
 const lote = await agent.signBatch([...fileInput.files], {
-  certificate: cert.id, pin, reason: "Conformidad", font: "agency-fb",
+  certificate: cert.id,
+  pin,
+  reason: "Conformidad",
+  font: "agency-fb",
 });
 lote.documents.filter((d) => d.status === "signed").forEach((d) => subir(d.blob, d.signed_filename));
 ```
@@ -155,9 +155,11 @@ lote.documents.filter((d) => d.status === "signed").forEach((d) => subir(d.blob,
 ## Fuentes: `GET /v1/fonts`
 
 ```json
-[{ "id": "liberation-sans", "name": "LiberationSans", "bold": true, "default": true },
- { "id": "roboto", "name": "Roboto-Regular", "bold": false, "default": false },
- { "id": "agency-fb", "name": "AgencyFB-Reg", "bold": true, "default": false }]
+[
+  { "id": "liberation-sans", "name": "LiberationSans", "bold": true, "default": true },
+  { "id": "roboto", "name": "Roboto-Regular", "bold": false, "default": false },
+  { "id": "agency-fb", "name": "AgencyFB-Reg", "bold": true, "default": false }
+]
 ```
 
 Fuentes propias (por ejemplo, la institucional): copiar los `.ttf` en `stamp.fonts_dir`
@@ -177,22 +179,20 @@ certificado de una CA no acreditada. Muestra ambos al usuario.
 Siempre `application/problem+json` (RFC 9457):
 
 ```json
-{ "type": "forbidden", "title": "Prohibido", "status": 403,
-  "detail": "El sistema 'sga' no tiene permiso para firmar con 'rectorado'",
-  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736" }
+{ "type": "forbidden", "title": "Prohibido", "status": 403, "detail": "El sistema 'sga' no tiene permiso para firmar con 'rectorado'", "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736" }
 ```
 
-| `type`                 | HTTP | Qué hacer                                             |
-| ---------------------- | ---- | ----------------------------------------------------- |
-| `invalid_request`      | 400  | Corregir la solicitud (`detail` dice qué)             |
-| `invalid_pin`, `can_required` | 400 | Pedir de nuevo el PIN / el CAN del DNIe       |
-| `unauthorized`         | 401  | API key ausente o inválida                            |
-| `forbidden`            | 403  | Certificado no permitido, origen no autorizado, usuario rechazó, certificado vencido |
-| `not_found`            | 404  | Certificado inexistente (¿DNIe retirado?)             |
-| `unsupported_document` | 422  | No es PDF, está cifrado o dañado                      |
-| `unavailable`          | 503  | TSA/OCSP caídos: reintentar más tarde                 |
-| `batch_failed`         | 422  | Lote en el que ningún documento se pudo firmar        |
-| `internal`             | 500  | Reportar con el `trace_id`                            |
+| `type`                        | HTTP | Qué hacer                                                                            |
+| ----------------------------- | ---- | ------------------------------------------------------------------------------------ |
+| `invalid_request`             | 400  | Corregir la solicitud (`detail` dice qué)                                            |
+| `invalid_pin`, `can_required` | 400  | Pedir de nuevo el PIN / el CAN del DNIe                                              |
+| `unauthorized`                | 401  | API key ausente o inválida                                                           |
+| `forbidden`                   | 403  | Certificado no permitido, origen no autorizado, usuario rechazó, certificado vencido |
+| `not_found`                   | 404  | Certificado inexistente (¿DNIe retirado?)                                            |
+| `unsupported_document`        | 422  | No es PDF, está cifrado o dañado                                                     |
+| `unavailable`                 | 503  | TSA/OCSP caídos: reintentar más tarde                                                |
+| `batch_failed`                | 422  | Lote en el que ningún documento se pudo firmar                                       |
+| `internal`                    | 500  | Reportar con el `trace_id`                                                           |
 
 Envía tu `traceparent` (W3C) si tu sistema ya usa OpenTelemetry: la firma aparece dentro de tu
 misma traza.
@@ -217,11 +217,14 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const form = new FormData();
 form.append("document", new Blob([await readFile("constancia.pdf")], { type: "application/pdf" }), "constancia.pdf");
-form.append("options", JSON.stringify({
-  reason: "Constancia de estudios",
-  placements: [{ page: "last" }],          // siguiente lugar libre de la última página
-  font: "roboto",
-}));
+form.append(
+  "options",
+  JSON.stringify({
+    reason: "Constancia de estudios",
+    placements: [{ page: "last" }], // siguiente lugar libre de la última página
+    font: "roboto",
+  }),
+);
 
 const res = await fetch("https://firma.unsch.edu.pe/v1/sign", {
   method: "POST",
@@ -307,14 +310,16 @@ el certificado instalado en su equipo, y el PDF firmado vuelve al backend):
 
   // DNIe y certificados del equipo; con DNIe se puede filtrar por DNI: agent.certificates(dni)
   const certs = await agent.certificates();
-  const cert = await chooseCertificate(certs);        // id, common_name, dni, issuer, not_after, is_valid, source
-  const pin = await askPin(cert);                     // PIN del DNIe o del token; vacío si el certificado no lo pide
+  const cert = await chooseCertificate(certs); // id, common_name, dni, issuer, not_after, is_valid, source
+  const pin = await askPin(cert); // PIN del DNIe o del token; vacío si el certificado no lo pide
 
   const signed = await agent.sign(pdfBlob, {
-    certificate: cert.id, pin,
-    reason: "Certificado de estudios", role: "Secretario General",
-    placements: [{ page: "last" }],                    // o {page: 1, x: 0.62, y: 0.88}
-  });                                                   // el usuario confirma en un diálogo
+    certificate: cert.id,
+    pin,
+    reason: "Certificado de estudios",
+    role: "Secretario General",
+    placements: [{ page: "last" }], // o {page: 1, x: 0.62, y: 0.88}
+  }); // el usuario confirma en un diálogo
   await fetch("/api/certificados/123/firmado", { method: "POST", body: signed.blob });
 
   // Varios certificados de una vez: un solo PIN y una sola confirmación

@@ -7,11 +7,11 @@ confirmación en cada firma. Cómo lo usa una página: [`integracion.md`](integr
 
 ## Qué necesita cada PC
 
-| Sistema | Instalador | Certificados que ve el agente |
-| --- | --- | --- |
-| Windows 10/11 (x64) | `stella-sign-agent-windows-x64-setup.exe`, por usuario, sin administrador | Almacén personal de Windows (`certmgr.msc`): `.pfx` importados, tokens y el **DNIe con el controlador de RENIEC** |
-| macOS 11 o superior (Intel y Apple Silicon) | `stella-sign-agent-macos-universal.pkg` (pide la contraseña del equipo) | Llavero de inicio de sesión y DNIe (lector PC/SC, sin controlador adicional) |
-| Linux x64 (glibc 2.35+) | `stella-sign-agent-linux-x64.tar.gz` + `./install.sh` | DNIe (`pcscd` y el controlador del lector); diálogo con `zenity` o `kdialog` |
+| Sistema                                     | Instalador                                                                | Certificados que ve el agente                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Windows 10/11 (x64)                         | `stella-sign-agent-windows-x64-setup.exe`, por usuario, sin administrador | Almacén personal de Windows (`certmgr.msc`): `.pfx` importados, tokens y el **DNIe con el controlador de RENIEC** |
+| macOS 11 o superior (Intel y Apple Silicon) | `stella-sign-agent-macos-universal.pkg` (pide la contraseña del equipo)   | Llavero de inicio de sesión y DNIe (lector PC/SC, sin controlador adicional)                                      |
+| Linux x64 (glibc 2.35+)                     | `stella-sign-agent-linux-x64.tar.gz` + `./install.sh`                     | DNIe (`pcscd` y el controlador del lector); diálogo con `zenity` o `kdialog`                                      |
 
 Para el DNIe hace falta un lector de tarjetas. El PIN lo escribe la persona en la página; el
 agente no lo guarda.
@@ -36,8 +36,8 @@ JavaScript, que elige el instalador según el sistema del visitante.
 
 - **Windows:** ejecutar el `.exe`. Queda en `%LOCALAPPDATA%\Programs\stella-sign`, arranca al
   iniciar sesión y se inicia al terminar la instalación. Para actualizar se ejecuta el
-  instalador nuevo (detiene el agente anterior). Se desinstala desde *Configuración →
-  Aplicaciones*.
+  instalador nuevo (detiene el agente anterior). Se desinstala desde _Configuración →
+  Aplicaciones_.
 - **macOS:** abrir el `.pkg`. Queda en `/Library/Application Support/stella-sign/bin` con un
   LaunchAgent que lo arranca en la sesión de cada usuario. Actualizar: abrir el `.pkg` nuevo.
   Desinstalar: `sudo "/Library/Application Support/stella-sign/bin/uninstall.sh"`.
@@ -46,8 +46,8 @@ JavaScript, que elige el instalador según el sistema del visitante.
 
 Mientras los instaladores **no tengan firma de código**, los sistemas avisan:
 
-- Windows SmartScreen: *"Windows protegió su PC"* → **Más información → Ejecutar de todas formas**.
-- macOS: *"no se puede abrir porque es de un desarrollador no identificado"* → **Configuración
+- Windows SmartScreen: _"Windows protegió su PC"_ → **Más información → Ejecutar de todas formas**.
+- macOS: _"no se puede abrir porque es de un desarrollador no identificado"_ → **Configuración
   del Sistema → Privacidad y seguridad → Abrir de todos modos**.
 
 Para quitar esos avisos hace falta un certificado de firma de código para Windows y una cuenta
@@ -65,11 +65,11 @@ sitios permitidos (`allowed_origins`) y, si se definió, la TSA. Lo genera
 Para cambiar algo en una sola PC no se edita ese archivo (lo reemplaza la próxima
 actualización), sino `agent.local.toml` en la carpeta del usuario, que tiene prioridad:
 
-| Sistema | Carpeta |
-| --- | --- |
-| Windows | `%APPDATA%\stella-sign\` |
-| macOS | `~/Library/Application Support/stella-sign/` |
-| Linux | `~/.config/stella-sign/` |
+| Sistema | Carpeta                                      |
+| ------- | -------------------------------------------- |
+| Windows | `%APPDATA%\stella-sign\`                     |
+| macOS   | `~/Library/Application Support/stella-sign/` |
+| Linux   | `~/.config/stella-sign/`                     |
 
 ```toml
 # agent.local.toml: reemplaza la lista completa
@@ -94,14 +94,14 @@ los sube a R2.
 
 ### Una sola vez: Cloudflare R2 y GitHub
 
-1. **Bucket:** Cloudflare → R2 → *Create bucket* (por ejemplo `unsch-descargas`).
-2. **Acceso público:** en el bucket, *Settings → Custom Domains → Connect domain*
+1. **Bucket:** Cloudflare → R2 → _Create bucket_ (por ejemplo `unsch-descargas`).
+2. **Acceso público:** en el bucket, _Settings → Custom Domains → Connect domain_
    (`descargas.unsch.edu.pe`; el dominio tiene que estar en Cloudflare). No uses la URL
    `r2.dev`, que es solo para pruebas y tiene límites.
-3. **Token de escritura:** R2 → *Manage API tokens → Create API token*, permiso **Object Read &
-   Write** solo para ese bucket. Anota el *Access Key ID*, el *Secret Access Key* y el
-   *Account ID*.
-4. **GitHub** → *Settings → Secrets and variables → Actions*:
+3. **Token de escritura:** R2 → _Manage API tokens → Create API token_, permiso **Object Read &
+   Write** solo para ese bucket. Anota el _Access Key ID_, el _Secret Access Key_ y el
+   _Account ID_.
+4. **GitHub** → _Settings → Secrets and variables → Actions_:
    - Secretos: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`.
    - Variables: `R2_BUCKET` (`unsch-descargas`), `R2_PUBLIC_URL` (`https://descargas.unsch.edu.pe`),
      `AGENT_ALLOWED_ORIGINS` (`https://certificados.unsch.edu.pe,https://intranet.unsch.edu.pe`)
@@ -136,11 +136,11 @@ Los instaladores quedan en `dist/`.
 
 ## Problemas frecuentes
 
-| Síntoma | Causa y solución |
-| --- | --- |
+| Síntoma                                        | Causa y solución                                                                                                                                                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | La página dice que el agente no está instalado | Comprobar `http://127.0.0.1:8765/health`. Si no responde, iniciarlo (cerrar y abrir sesión, o reinstalar). Chrome y Edge piden permiso de **acceso a la red local** la primera vez: hay que aceptarlo |
-| `status()` devuelve `origin_not_allowed` | El sitio no está en `allowed_origins`: agregarlo en `AGENT_ALLOWED_ORIGINS` (o en `agent.local.toml` de esa PC) |
-| No aparece el DNIe en Windows | Falta el controlador del DNIe de RENIEC o el lector; el certificado debe verse en `certmgr.msc → Personal` |
-| No aparece el DNIe en macOS o Linux | Lector desconectado, o en Linux `pcscd` detenido (`systemctl status pcscd`) |
-| "no se pudo escuchar en 127.0.0.1:8765" | Ya hay otro agente abierto (o un programa usando ese puerto) |
-| No aparece el diálogo de confirmación en Linux | Instalar `zenity` o `kdialog` |
+| `status()` devuelve `origin_not_allowed`       | El sitio no está en `allowed_origins`: agregarlo en `AGENT_ALLOWED_ORIGINS` (o en `agent.local.toml` de esa PC)                                                                                       |
+| No aparece el DNIe en Windows                  | Falta el controlador del DNIe de RENIEC o el lector; el certificado debe verse en `certmgr.msc → Personal`                                                                                            |
+| No aparece el DNIe en macOS o Linux            | Lector desconectado, o en Linux `pcscd` detenido (`systemctl status pcscd`)                                                                                                                           |
+| "no se pudo escuchar en 127.0.0.1:8765"        | Ya hay otro agente abierto (o un programa usando ese puerto)                                                                                                                                          |
+| No aparece el diálogo de confirmación en Linux | Instalar `zenity` o `kdialog`                                                                                                                                                                         |
