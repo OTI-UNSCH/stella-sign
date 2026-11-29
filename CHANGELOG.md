@@ -3,6 +3,14 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con
 [SemVer](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Cambiado
+
+- **Puerto del agente: `8790`** (antes `8765`). El `8765` lo usa también el agente del SGD
+  (`tramitedoc-agent`), y con los dos instalados stella-sign no arrancaba («Address already in
+  use»). Los sistemas que llaman al agente deben usar `http://127.0.0.1:8790`.
+
 ## [0.2.1] - 2026-11-29
 
 Instalación del agente con un comando, sin los avisos de Gatekeeper ni SmartScreen.

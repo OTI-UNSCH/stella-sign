@@ -2,7 +2,7 @@
 
 `stella-sign-agent` runs on the signer's PC and lets UNSCH web pages sign with **their DNIe** or
 with **the digital certificate installed on their computer**. It serves the same `/v1` API as
-the server, only on `http://127.0.0.1:8765`, only for allowed sites, and asks for confirmation
+the server, only on `http://127.0.0.1:8790`, only for allowed sites, and asks for confirmation
 on every signature. How a page uses it: [`integration.md`](integration.md#example-browser--agent-users-dnie).
 
 ## What each PC needs
@@ -95,7 +95,7 @@ Removing those warnings needs a code-signing certificate for Windows and an Appl
 account (Developer ID Installer + notarization). `build-pkg.sh` already signs the `.pkg` when
 `MACOS_INSTALLER_IDENTITY` is set; notarization and Windows signing are not in the CI yet.
 
-Check that it works: open `http://127.0.0.1:8765/health` in the browser (it answers `ok`).
+Check that it works: open `http://127.0.0.1:8790/health` in the browser (it answers `ok`).
 
 ## Configuration
 
@@ -364,11 +364,11 @@ The installers end up in `dist/`.
 
 | Symptom                                     | Cause and fix                                                                                                                                                                   |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The page says the agent is not installed    | Check `http://127.0.0.1:8765/health`. If it does not answer, start it (log out and in, or reinstall). Chrome and Edge ask for **local network access** the first time: allow it |
+| The page says the agent is not installed    | Check `http://127.0.0.1:8790/health`. If it does not answer, start it (log out and in, or reinstall). Chrome and Edge ask for **local network access** the first time: allow it |
 | `status()` returns `origin_not_allowed`     | The site is not in `allowed_origins` (outside `*.unsch.edu.pe`, `http://` or with a port): add it to `AGENT_ALLOWED_ORIGINS` (or to that PC's `agent.local.toml`)               |
 | The DNIe does not show up on Windows        | The RENIEC DNIe driver or the reader is missing; the certificate must appear in `certmgr.msc → Personal`                                                                        |
 | The DNIe does not show up on macOS or Linux | Reader disconnected, or on Linux `pcscd` stopped (`systemctl status pcscd`)                                                                                                     |
-| "no se pudo escuchar en 127.0.0.1:8765"     | Another agent is already running (or a program is using that port)                                                                                                              |
+| "no se pudo escuchar en 127.0.0.1:8790"     | Another agent is already running (or a program is using that port)                                                                                                              |
 | No confirmation dialog on Linux             | Install `zenity` or `kdialog`                                                                                                                                                   |
 | `install.sh` / `install.ps1` return 404     | They are uploaded with the next release tag; until then use the download page                                                                                                   |
 | `https://agent.stella.org.pe/` returns 404  | The rewrite rule is missing or its _Path_ was left on _Preserve_ (step 4)                                                                                                       |

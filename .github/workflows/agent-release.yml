@@ -104,7 +104,7 @@ jobs:
       - name: Agent answers
         shell: bash
         run: |
-          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/health && exit 0; sleep 2; done
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8790/health && exit 0; sleep 2; done
           echo "::warning::el agente se instaló pero no respondió en /health (sin sesión gráfica en el runner)"
 
   publish:
