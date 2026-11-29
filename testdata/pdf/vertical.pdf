@@ -10,7 +10,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>
 endobj
 4 0 obj
-<< /Length 3709 >>
+<< /Length 3615 >>
 stream
 0.5 w
 0.85 0.85 0.85 RG
@@ -99,35 +99,35 @@ BT /F2 6 Tf 2 86.2 Td (y 0.9) Tj ET
 0.9 0.5 0.1 RG
 0.9 0.5 0.1 rg
 28 28 539 786 re S
-BT /F1 6 Tf 30 806 Td (margen 28 pt \(ubicaci\363n autom\341tica\)) Tj ET
+BT /F1 6 Tf 30 806 Td (28 pt margin \(automatic placement\)) Tj ET
 0.1 0.6 0.3 RG
 0.1 0.6 0.3 rg
 377 28 190 43 re S
-BT /F2 7 Tf 380 62 Td (firma autom\341tica 1) Tj ET
-BT /F1 5.5 Tf 380 32 Td (x 0.634  y 0.916  \(190 pt de ancho\)) Tj ET
+BT /F2 7 Tf 380 62 Td (automatic signature 1) Tj ET
+BT /F1 5.5 Tf 380 32 Td (x 0.634  y 0.916  \(190 pt wide\)) Tj ET
 181 28 190 43 re S
-BT /F2 7 Tf 184 62 Td (firma autom\341tica 2) Tj ET
-BT /F1 5.5 Tf 184 32 Td (x 0.304  y 0.916  \(190 pt de ancho\)) Tj ET
+BT /F2 7 Tf 184 62 Td (automatic signature 2) Tj ET
+BT /F1 5.5 Tf 184 32 Td (x 0.304  y 0.916  \(190 pt wide\)) Tj ET
 377 77 190 43 re S
-BT /F2 7 Tf 380 111 Td (firma autom\341tica 3) Tj ET
-BT /F1 5.5 Tf 380 81 Td (x 0.634  y 0.857  \(190 pt de ancho\)) Tj ET
+BT /F2 7 Tf 380 111 Td (automatic signature 3) Tj ET
+BT /F1 5.5 Tf 380 81 Td (x 0.634  y 0.857  \(190 pt wide\)) Tj ET
 [] 0 d
 0 0 0 rg
 1 1 1 rg
-63.4 374.54 289 161.5 re f
+63.4 374.54 282 161.5 re f
 0.6 0.6 0.6 RG
-63.4 374.54 289 161.5 re S
+63.4 374.54 282 161.5 re S
 0 0 0 rg
-BT /F2 13 Tf 71.4 522.04 Td (A4 vertical) Tj ET
-BT /F1 8 Tf 71.4 502.54 Td (PDF de prueba de stella-sign. Sin valor legal.) Tj ET
-BT /F1 8 Tf 71.4 490.54 Td (P\341gina \372nica, 595 x 842 pt.) Tj ET
-BT /F2 8 Tf 71.4 469.54 Td (Gu\355as:) Tj ET
-BT /F1 7 Tf 71.4 457.54 Td (azul: x / y de "placements", fracci\363n de la p\341gina desde ARRIBA a la izquierda) Tj ET
-BT /F1 7 Tf 71.4 447.04 Td (gris: puntos PDF cada 50 pt \(origen abajo a la izquierda\)) Tj ET
-BT /F1 7 Tf 71.4 436.54 Td (naranja: margen de la ubicaci\363n autom\341tica) Tj ET
-BT /F1 7 Tf 71.4 426.04 Td (verde: lugares que van ocupando las firmas autom\341ticas, en orden) Tj ET
-BT /F1 7 Tf 71.4 406.54 Td (Ejemplo: {"placements": [{"page": 1, "x": 0.1, "y": 0.1}, {"page": "last"}]}) Tj ET
-BT /F1 7 Tf 71.4 387.04 Td (Contenido firmado: TEXTO-ORIGINAL) Tj ET
+BT /F2 13 Tf 71.4 522.04 Td (A4 portrait) Tj ET
+BT /F1 8 Tf 71.4 502.54 Td (stella-sign test PDF. No legal value.) Tj ET
+BT /F1 8 Tf 71.4 490.54 Td (Single page, 595 x 842 pt.) Tj ET
+BT /F2 8 Tf 71.4 469.54 Td (Guides:) Tj ET
+BT /F1 7 Tf 71.4 457.54 Td (blue: x / y of "placements", page fraction from the TOP-left corner) Tj ET
+BT /F1 7 Tf 71.4 447.04 Td (grey: PDF points every 50 pt \(origin bottom-left\)) Tj ET
+BT /F1 7 Tf 71.4 436.54 Td (orange: automatic placement margin) Tj ET
+BT /F1 7 Tf 71.4 426.04 Td (green: slots filled by automatic signatures, in order) Tj ET
+BT /F1 7 Tf 71.4 406.54 Td (Example: {"placements": [{"page": 1, "x": 0.1, "y": 0.1}, {"page": "last"}]}) Tj ET
+BT /F1 7 Tf 71.4 387.04 Td (Signed content: ORIGINAL-TEXT) Tj ET
 endstream
 endobj
 5 0 obj
@@ -137,7 +137,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 7 0 obj
-<< /Title (A4 vertical) /Producer (stella-sign scripts/make-test-pdfs.py) >>
+<< /Title (A4 portrait) /Producer (stella-sign scripts/make-test-pdfs.py) >>
 endobj
 xref
 0 8
@@ -146,11 +146,11 @@ xref
 0000000064 00000 n 
 0000000121 00000 n 
 0000000257 00000 n 
-0000004017 00000 n 
-0000004114 00000 n 
-0000004216 00000 n 
+0000003923 00000 n 
+0000004020 00000 n 
+0000004122 00000 n 
 trailer
 << /Size 8 /Root 1 0 R /Info 7 0 R >>
 startxref
-4308
+4214
 %%EOF

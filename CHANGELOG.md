@@ -72,7 +72,7 @@ Primera versión del firmador digital PAdES de la UNSCH.
 - **Arquitectura hexagonal** verificada por `make arch`. `Makefile` con `make check` (formato,
   clippy, arquitectura y pruebas), imagen Docker distroless, `compose.yml` con Grafana + OTLP y
   CI en Linux, macOS y Windows.
-- Documentación: README, guía de integración (`docs/integracion.md`), contrato OpenAPI y
+- Documentación: README, guía de integración (`docs/integration.md`), contrato OpenAPI y
   cliente JavaScript (`clients/js/stella-sign.js`).
 
 [0.2.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.2.0
