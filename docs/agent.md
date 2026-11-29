@@ -42,6 +42,35 @@ tablets).
 
 ## Install, update and uninstall
 
+### With one command (recommended)
+
+```bash
+curl -fsSL https://agent.stella.org.pe/install.sh | sh          # macOS and Linux (Terminal)
+```
+
+```powershell
+irm https://agent.stella.org.pe/install.ps1 | iex               # Windows (PowerShell, no admin)
+```
+
+The scripts (`packaging/install/`, uploaded to the bucket root by the CI on every release) read
+`latest.json`, download the installer for the OS, check its SHA-256, install it and wait for the
+agent to answer on `/health`. Running them again updates the agent. They also avoid the
+unsigned-installer warnings: a file downloaded by `curl` or `Invoke-WebRequest` carries no
+"downloaded from the internet" mark (macOS quarantine, Windows Mark of the Web), and
+`installer -pkg` / the silent Inno Setup run do not go through Gatekeeper or SmartScreen. Their
+integrity comes from HTTPS plus the SHA-256 in `latest.json`.
+
+- **macOS:** asks for the computer password (`sudo installer -pkg …`).
+- **Linux:** x86_64 only; runs the package's `install.sh` (no root).
+- **Windows:** runs the installer with `/VERYSILENT` (per user, no admin rights).
+- `STELLA_AGENT_URL` (or `$env:STELLA_AGENT_URL`) points them at another domain, for example
+  during a [domain change](#changing-the-domain).
+
+The download page shows both commands with a copy button. The CI runs both scripts on clean
+Windows, macOS and Linux runners on every PR that touches `packaging/`.
+
+### With the downloaded installer
+
 - **Windows:** run the `.exe`. It installs to `%LOCALAPPDATA%\Programs\stella-sign`, starts at
   login and starts right after installing. To update, run the new installer (it stops the old
   agent). Uninstall from _Settings → Apps_.
@@ -53,11 +82,14 @@ tablets).
 
 The agent does not update itself: each PC installs the new version when it is published.
 
-While the installers are **not code-signed**, the OS warns:
+While the installers are **not code-signed**, the OS warns when they are opened from the
+browser's downloads (the one-line install above avoids this):
 
 - Windows SmartScreen: _"Windows protected your PC"_ → **More info → Run anyway**.
-- macOS: _"cannot be opened because it is from an unidentified developer"_ → **System
-  Settings → Privacy & Security → Open Anyway**.
+- macOS: _"Apple could not verify … is free of malware"_ (older versions: _"unidentified
+  developer"_) → **Done**, then **System Settings → Privacy & Security → Open Anyway**. Or, for
+  a file already downloaded: `xattr -d com.apple.quarantine ~/Downloads/stella-sign-agent-macos-universal.pkg`
+  and open it again.
 
 Removing those warnings needs a code-signing certificate for Windows and an Apple Developer
 account (Developer ID Installer + notarization). `build-pkg.sh` already signs the `.pkg` when
@@ -276,6 +308,7 @@ The tag's CI takes about 15 minutes (the Windows build is the slowest). It:
 
 ```
 index.html, logo.png                                download page (bucket root)
+install.sh, install.ps1                             one-line installers (no-cache)
 stella-sign-agent/vX.Y.Z/                           installers with the version in the name + SHA256SUMS.txt (immutable cache)
 stella-sign-agent/latest/                           installers without the version (no-cache)
 stella-sign-agent/latest.json                       version, URL and SHA-256 of each installer (no-cache)
@@ -337,6 +370,7 @@ The installers end up in `dist/`.
 | The DNIe does not show up on macOS or Linux | Reader disconnected, or on Linux `pcscd` stopped (`systemctl status pcscd`)                                                                                                     |
 | "no se pudo escuchar en 127.0.0.1:8765"     | Another agent is already running (or a program is using that port)                                                                                                              |
 | No confirmation dialog on Linux             | Install `zenity` or `kdialog`                                                                                                                                                   |
+| `install.sh` / `install.ps1` return 404     | They are uploaded with the next release tag; until then use the download page                                                                                                   |
 | `https://agent.stella.org.pe/` returns 404  | The rewrite rule is missing or its _Path_ was left on _Preserve_ (step 4)                                                                                                       |
 | The tag's CI did not upload anything to R2  | Missing `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` or `R2_BUCKET` in GitHub (step 6); upload them and re-run the _publish_ job                                                  |
 | The tag's CI fails at "Versión"             | The tag does not match `Cargo.toml`: delete the tag, fix the version on `main` and tag again                                                                                    |
