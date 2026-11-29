@@ -69,8 +69,16 @@ pub fn data_dir() -> PathBuf {
     }
 }
 
+/// `agent.toml` next to the executable: the institution's settings (allowed origins…), written by
+/// the installer. The user's own files and the environment still override it.
+pub fn system_file() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    Some(exe.parent()?.join("agent.toml"))
+}
+
 pub fn sources(file: Option<PathBuf>) -> sign_platform::Sources {
     let mut s = sign_platform::Sources::from_env("agent", DEFAULTS)
+        .with_system_file(system_file())
         .with_file(file)
         .with_list_keys(&["agent.allowed_origins", "signing.trust_anchors"]);
     if std::env::var_os("STELLA_CONFIG_DIR").is_none() {
@@ -88,6 +96,7 @@ mod tests {
         let s: Settings = sign_platform::Sources {
             app: "nada".into(),
             defaults: DEFAULTS,
+            system: None,
             dir: "no-existe".into(),
             env: None,
             file: None,

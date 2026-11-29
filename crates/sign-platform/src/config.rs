@@ -1,11 +1,13 @@
 //! Layered configuration, lowest to highest precedence:
 //!
 //! 1. Built-in defaults (`config/<app>.toml` embedded by each binary at compile time).
-//! 2. `<dir>/<app>.toml`
-//! 3. `<dir>/<app>.<env>.toml` (`STELLA_ENV=production`)
-//! 4. `<dir>/<app>.local.toml` (git-ignored, per machine)
-//! 5. File given with `--config` / `STELLA_CONFIG`.
-//! 6. Environment: `STELLA__SECTION__KEY` (e.g. `STELLA__SERVER__PORT=9000`); lists are comma-separated.
+//! 2. `system` file, when set and present (the agent's installer drops `agent.toml` next to the
+//!    executable with the institution's settings).
+//! 3. `<dir>/<app>.toml`
+//! 4. `<dir>/<app>.<env>.toml` (`STELLA_ENV=production`)
+//! 5. `<dir>/<app>.local.toml` (git-ignored, per machine)
+//! 6. File given with `--config` / `STELLA_CONFIG`.
+//! 7. Environment: `STELLA__SECTION__KEY` (e.g. `STELLA__SERVER__PORT=9000`); lists are comma-separated.
 //!
 //! `<dir>` is `STELLA_CONFIG_DIR` or `./config`. Secrets (PFX passwords, API keys) go in the
 //! environment or in files outside the repository, never in the committed TOML.
@@ -32,6 +34,8 @@ pub struct Sources {
     pub app: String,
     /// Embedded defaults (TOML text).
     pub defaults: &'static str,
+    /// Optional file below `dir` (installer-provided defaults); ignored when missing.
+    pub system: Option<PathBuf>,
     pub dir: PathBuf,
     pub env: Option<String>,
     /// Explicit file (`--config`); must exist.
@@ -47,6 +51,7 @@ impl Sources {
         Self {
             app: app.into(),
             defaults,
+            system: None,
             dir: var("STELLA_CONFIG_DIR")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| "config".into()),
@@ -60,6 +65,11 @@ impl Sources {
         if file.is_some() {
             self.file = file;
         }
+        self
+    }
+
+    pub fn with_system_file(mut self, file: Option<PathBuf>) -> Self {
+        self.system = file;
         self
     }
 
@@ -77,9 +87,10 @@ impl Sources {
     /// Files actually present, in load order (for the startup log).
     pub fn present_files(&self) -> Vec<PathBuf> {
         let mut out: Vec<PathBuf> = self
-            .candidates()
-            .into_iter()
-            .map(|n| self.dir.join(n))
+            .system
+            .iter()
+            .cloned()
+            .chain(self.candidates().into_iter().map(|n| self.dir.join(n)))
             .filter(|p| p.is_file())
             .collect();
         out.extend(self.file.clone());
@@ -98,6 +109,13 @@ impl Sources {
     pub fn load<T: DeserializeOwned>(&self) -> Result<T, ConfigError> {
         let mut builder =
             Config::builder().add_source(File::from_str(self.defaults, FileFormat::Toml));
+        if let Some(system) = &self.system {
+            builder = builder.add_source(
+                File::from(system.as_path())
+                    .format(FileFormat::Toml)
+                    .required(false),
+            );
+        }
         for name in self.candidates() {
             builder = builder.add_source(self.optional(&name));
         }
@@ -160,6 +178,7 @@ mod tests {
         let sources = Sources {
             app: "app".into(),
             defaults: DEFAULTS,
+            system: None,
             dir: dir.path().into(),
             env: Some("prod".into()),
             file: None,
@@ -172,10 +191,33 @@ mod tests {
     }
 
     #[test]
+    fn system_file_sits_below_the_config_dir() {
+        let dir = tempfile::tempdir().unwrap();
+        let system = dir.path().join("system.toml");
+        std::fs::write(&system, "[server]\nport = 5\nhost = \"sys\"\n").unwrap();
+        std::fs::write(dir.path().join("app.toml"), "[server]\nport = 6\n").unwrap();
+        let mut sources = Sources {
+            app: "app".into(),
+            defaults: DEFAULTS,
+            system: Some(system),
+            dir: dir.path().into(),
+            env: None,
+            file: None,
+            list_keys: vec![],
+        };
+        let s: Settings = sources.load().unwrap();
+        assert_eq!((s.server.port, s.server.host.as_str()), (6, "sys"));
+        assert_eq!(sources.present_files().len(), 2);
+        sources.system = Some(dir.path().join("no-existe.toml"));
+        assert_eq!(sources.load::<Settings>().unwrap().server.host, "a");
+    }
+
+    #[test]
     fn explicit_file_must_exist() {
         let sources = Sources {
             app: "app".into(),
             defaults: DEFAULTS,
+            system: None,
             dir: "no-existe".into(),
             env: None,
             file: Some("no-existe/x.toml".into()),
