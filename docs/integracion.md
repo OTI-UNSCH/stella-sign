@@ -295,7 +295,7 @@ el certificado instalado en su equipo, y el PDF firmado vuelve al backend):
 <script type="module">
   import { StellaSign } from "/js/stella-sign.js"; // clients/js/stella-sign.js
 
-  const DESCARGAS = "https://descargas.unsch.edu.pe"; // R2_PUBLIC_URL
+  const DESCARGAS = "https://agent.stella.org.pe"; // R2_PUBLIC_URL (luego, el dominio de la UNSCH)
   const agent = new StellaSign("http://127.0.0.1:8765");
 
   switch (await agent.status()) {
