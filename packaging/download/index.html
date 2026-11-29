@@ -80,6 +80,18 @@
       <button type="button" data-copy="cmd-ps">Copiar</button></div>
   </section>
 
+  <section aria-labelledby="desinstalar">
+    <h2 id="desinstalar">Desinstalar</h2>
+    <p>Detiene el agente y lo quita del inicio de sesión. Se conservan su configuración y la
+      auditoría de firmas.</p>
+    <p><strong>macOS y Linux</strong> (Terminal):</p>
+    <div class="cmd"><pre><code id="cmd-un-sh">curl -fsSL https://agent.stella.org.pe/uninstall.sh | sh</code></pre>
+      <button type="button" data-copy="cmd-un-sh">Copiar</button></div>
+    <p><strong>Windows</strong> (PowerShell), o desde <em>Configuración → Aplicaciones</em>:</p>
+    <div class="cmd"><pre><code id="cmd-un-ps">irm https://agent.stella.org.pe/uninstall.ps1 | iex</code></pre>
+      <button type="button" data-copy="cmd-un-ps">Copiar</button></div>
+  </section>
+
   <section aria-labelledby="todos">
     <h2 id="todos">Todos los instaladores</h2>
     <ul class="files">

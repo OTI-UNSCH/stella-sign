@@ -66,19 +66,35 @@ integrity comes from HTTPS plus the SHA-256 in `latest.json`.
 - `STELLA_AGENT_URL` (or `$env:STELLA_AGENT_URL`) points them at another domain, for example
   during a [domain change](#changing-the-domain).
 
-The download page shows both commands with a copy button. The CI runs both scripts on clean
-Windows, macOS and Linux runners on every PR that touches `packaging/`.
+To **uninstall** (stops the agent and removes the program and its start at login):
+
+```bash
+curl -fsSL https://agent.stella.org.pe/uninstall.sh | sh        # macOS (asks for the password) and Linux
+```
+
+```powershell
+irm https://agent.stella.org.pe/uninstall.ps1 | iex             # Windows (runs the installer's own uninstaller)
+```
+
+Each user's configuration (`agent.local.toml`) and signing audit log are kept; the script prints
+their folders in case they should be deleted too. Running it when the agent is not installed
+only says so.
+
+The download page shows the four commands with a copy button. The CI installs and then
+uninstalls with them on clean Windows, macOS and Linux runners on every PR that touches
+`packaging/`, and checks that nothing is left running or at login.
 
 ### With the downloaded installer
 
 - **Windows:** run the `.exe`. It installs to `%LOCALAPPDATA%\Programs\stella-sign`, starts at
   login and starts right after installing. To update, run the new installer (it stops the old
-  agent). Uninstall from _Settings → Apps_.
+  agent). Uninstall from _Settings → Apps_ (or `uninstall.ps1` above).
 - **macOS:** open the `.pkg`. It installs to `/Library/Application Support/stella-sign/bin` with
   a LaunchAgent that starts it in each user's session. Update: open the new `.pkg`.
-  Uninstall: `sudo "/Library/Application Support/stella-sign/bin/uninstall.sh"`.
+  Uninstall: `uninstall.sh` above, or `sudo "/Library/Application Support/stella-sign/bin/uninstall.sh"`.
 - **Linux:** `tar xzf stella-sign-agent-*-linux-x64.tar.gz && cd stella-sign-agent-*/ && ./install.sh`.
   It installs to `~/.local/share/stella-sign/bin` and starts with the graphical session.
+  Uninstall: `uninstall.sh` above.
 
 The agent does not update itself: each PC installs the new version when it is published.
 
@@ -309,6 +325,7 @@ The tag's CI takes about 15 minutes (the Windows build is the slowest). It:
 ```
 index.html, logo.png                                download page (bucket root)
 install.sh, install.ps1                             one-line installers (no-cache)
+uninstall.sh, uninstall.ps1                         one-line uninstallers (no-cache)
 stella-sign-agent/vX.Y.Z/                           installers with the version in the name + SHA256SUMS.txt (immutable cache)
 stella-sign-agent/latest/                           installers without the version (no-cache)
 stella-sign-agent/latest.json                       version, URL and SHA-256 of each installer (no-cache)

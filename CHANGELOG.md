@@ -5,6 +5,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+### Agregado
+
+- **Desinstalación con un comando**: `curl -fsSL https://agent.stella.org.pe/uninstall.sh | sh`
+  (macOS y Linux) e `irm https://agent.stella.org.pe/uninstall.ps1 | iex` (Windows). Detienen el
+  agente, lo quitan del inicio de sesión y conservan la configuración y la auditoría de cada
+  usuario. También en la página de descarga, y la CI los prueba tras instalar en cada PR.
+
+### Corregido
+
+- Linux: actualizar no detenía el agente anterior (`pkill -x` no coincide con nombres de más
+  de 15 caracteres), y el nuevo no podía usar el puerto.
+
 ### Cambiado
 
 - **Puerto del agente: `8790`** (antes `8765`). El `8765` lo usa también el agente del SGD
