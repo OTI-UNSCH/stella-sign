@@ -3,6 +3,22 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con
 [SemVer](https://semver.org/lang/es/).
 
+## [0.2.1] - 2026-11-29
+
+Instalación del agente con un comando, sin los avisos de Gatekeeper ni SmartScreen.
+
+### Agregado
+
+- **Instalación con un comando**: `curl -fsSL https://agent.stella.org.pe/install.sh | sh`
+  (macOS y Linux) e `irm https://agent.stella.org.pe/install.ps1 | iex` (Windows). Descargan
+  la última versión, verifican su SHA-256 y comprueban que el agente responda.
+- La página de descarga muestra los comandos con un botón «Copiar».
+- La CI prueba los scripts de instalación en Windows, macOS y Linux en cada PR.
+
+### Cambiado
+
+- `docs/agent.md` y `docs/integration.md` (antes en español) y los PDF de prueba, en inglés.
+
 ## [0.2.0] - 2026-11-29
 
 Agente instalable y distribución pública de los instaladores.
@@ -75,5 +91,6 @@ Primera versión del firmador digital PAdES de la UNSCH.
 - Documentación: README, guía de integración (`docs/integration.md`), contrato OpenAPI y
   cliente JavaScript (`clients/js/stella-sign.js`).
 
+[0.2.1]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.2.1
 [0.2.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.2.0
 [0.1.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.1.0
