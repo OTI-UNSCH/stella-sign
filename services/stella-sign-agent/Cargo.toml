@@ -1,6 +1,6 @@
 [package]
 name = "stella-sign-agent"
-description = "Agente local de firma de la UNSCH: las páginas web firman con el DNIe o el certificado del usuario vía http://127.0.0.1:8765/v1"
+description = "Agente local de firma de la UNSCH: las páginas web firman con el DNIe o el certificado del usuario vía http://127.0.0.1:8790/v1"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

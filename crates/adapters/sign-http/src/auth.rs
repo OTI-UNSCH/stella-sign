@@ -168,7 +168,7 @@ mod tests {
     fn local_origins_and_loopback_host() {
         let access = Access::LocalOrigins(vec!["https://intranet.unsch.edu.pe".into()]);
         let ok = headers(&[
-            ("host", "127.0.0.1:8765"),
+            ("host", "127.0.0.1:8790"),
             ("origin", "https://intranet.unsch.edu.pe"),
         ]);
         assert_eq!(
@@ -176,13 +176,13 @@ mod tests {
             Caller::WebOrigin("https://intranet.unsch.edu.pe".into())
         );
         let evil = headers(&[
-            ("host", "localhost:8765"),
+            ("host", "localhost:8790"),
             ("origin", "https://evil.example"),
         ]);
         assert!(authenticate(&access, &evil).is_err());
-        let rebinding = headers(&[("host", "evil.example:8765")]);
+        let rebinding = headers(&[("host", "evil.example:8790")]);
         assert!(authenticate(&access, &rebinding).is_err());
-        assert!(authenticate(&access, &headers(&[("host", "[::1]:8765")])).is_ok());
+        assert!(authenticate(&access, &headers(&[("host", "[::1]:8790")])).is_ok());
     }
 
     #[test]

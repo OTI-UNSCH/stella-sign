@@ -2,7 +2,7 @@
 
 `stella-sign-agent` runs on the signer's PC and lets UNSCH web pages sign with **their DNIe** or
 with **the digital certificate installed on their computer**. It serves the same `/v1` API as
-the server, only on `http://127.0.0.1:8765`, only for allowed sites, and asks for confirmation
+the server, only on `http://127.0.0.1:8790`, only for allowed sites, and asks for confirmation
 on every signature. How a page uses it: [`integration.md`](integration.md#example-browser--agent-users-dnie).
 
 ## What each PC needs
@@ -66,19 +66,35 @@ integrity comes from HTTPS plus the SHA-256 in `latest.json`.
 - `STELLA_AGENT_URL` (or `$env:STELLA_AGENT_URL`) points them at another domain, for example
   during a [domain change](#changing-the-domain).
 
-The download page shows both commands with a copy button. The CI runs both scripts on clean
-Windows, macOS and Linux runners on every PR that touches `packaging/`.
+To **uninstall** (stops the agent and removes the program and its start at login):
+
+```bash
+curl -fsSL https://agent.stella.org.pe/uninstall.sh | sh        # macOS (asks for the password) and Linux
+```
+
+```powershell
+irm https://agent.stella.org.pe/uninstall.ps1 | iex             # Windows (runs the installer's own uninstaller)
+```
+
+Each user's configuration (`agent.local.toml`) and signing audit log are kept; the script prints
+their folders in case they should be deleted too. Running it when the agent is not installed
+only says so.
+
+The download page shows the four commands with a copy button. The CI installs and then
+uninstalls with them on clean Windows, macOS and Linux runners on every PR that touches
+`packaging/`, and checks that nothing is left running or at login.
 
 ### With the downloaded installer
 
 - **Windows:** run the `.exe`. It installs to `%LOCALAPPDATA%\Programs\stella-sign`, starts at
   login and starts right after installing. To update, run the new installer (it stops the old
-  agent). Uninstall from _Settings → Apps_.
+  agent). Uninstall from _Settings → Apps_ (or `uninstall.ps1` above).
 - **macOS:** open the `.pkg`. It installs to `/Library/Application Support/stella-sign/bin` with
   a LaunchAgent that starts it in each user's session. Update: open the new `.pkg`.
-  Uninstall: `sudo "/Library/Application Support/stella-sign/bin/uninstall.sh"`.
+  Uninstall: `uninstall.sh` above, or `sudo "/Library/Application Support/stella-sign/bin/uninstall.sh"`.
 - **Linux:** `tar xzf stella-sign-agent-*-linux-x64.tar.gz && cd stella-sign-agent-*/ && ./install.sh`.
   It installs to `~/.local/share/stella-sign/bin` and starts with the graphical session.
+  Uninstall: `uninstall.sh` above.
 
 The agent does not update itself: each PC installs the new version when it is published.
 
@@ -95,7 +111,7 @@ Removing those warnings needs a code-signing certificate for Windows and an Appl
 account (Developer ID Installer + notarization). `build-pkg.sh` already signs the `.pkg` when
 `MACOS_INSTALLER_IDENTITY` is set; notarization and Windows signing are not in the CI yet.
 
-Check that it works: open `http://127.0.0.1:8765/health` in the browser (it answers `ok`).
+Check that it works: open `http://127.0.0.1:8790/health` in the browser (it answers `ok`).
 
 ## Configuration
 
@@ -309,6 +325,7 @@ The tag's CI takes about 15 minutes (the Windows build is the slowest). It:
 ```
 index.html, logo.png                                download page (bucket root)
 install.sh, install.ps1                             one-line installers (no-cache)
+uninstall.sh, uninstall.ps1                         one-line uninstallers (no-cache)
 stella-sign-agent/vX.Y.Z/                           installers with the version in the name + SHA256SUMS.txt (immutable cache)
 stella-sign-agent/latest/                           installers without the version (no-cache)
 stella-sign-agent/latest.json                       version, URL and SHA-256 of each installer (no-cache)
@@ -364,11 +381,11 @@ The installers end up in `dist/`.
 
 | Symptom                                     | Cause and fix                                                                                                                                                                   |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The page says the agent is not installed    | Check `http://127.0.0.1:8765/health`. If it does not answer, start it (log out and in, or reinstall). Chrome and Edge ask for **local network access** the first time: allow it |
+| The page says the agent is not installed    | Check `http://127.0.0.1:8790/health`. If it does not answer, start it (log out and in, or reinstall). Chrome and Edge ask for **local network access** the first time: allow it |
 | `status()` returns `origin_not_allowed`     | The site is not in `allowed_origins` (outside `*.unsch.edu.pe`, `http://` or with a port): add it to `AGENT_ALLOWED_ORIGINS` (or to that PC's `agent.local.toml`)               |
 | The DNIe does not show up on Windows        | The RENIEC DNIe driver or the reader is missing; the certificate must appear in `certmgr.msc → Personal`                                                                        |
 | The DNIe does not show up on macOS or Linux | Reader disconnected, or on Linux `pcscd` stopped (`systemctl status pcscd`)                                                                                                     |
-| "no se pudo escuchar en 127.0.0.1:8765"     | Another agent is already running (or a program is using that port)                                                                                                              |
+| "no se pudo escuchar en 127.0.0.1:8790"     | Another agent is already running (or a program is using that port)                                                                                                              |
 | No confirmation dialog on Linux             | Install `zenity` or `kdialog`                                                                                                                                                   |
 | `install.sh` / `install.ps1` return 404     | They are uploaded with the next release tag; until then use the download page                                                                                                   |
 | `https://agent.stella.org.pe/` returns 404  | The rewrite rule is missing or its _Path_ was left on _Preserve_ (step 4)                                                                                                       |

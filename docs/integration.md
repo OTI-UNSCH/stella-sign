@@ -14,7 +14,7 @@ The API is the same; the URL and authentication differ:
 
 |                | Server                                                                | Agent                                                  |
 | -------------- | --------------------------------------------------------------------- | ------------------------------------------------------ |
-| URL            | `https://firma.unsch.edu.pe/v1/...`                                   | `http://127.0.0.1:8765/v1/...`                         |
+| URL            | `https://firma.unsch.edu.pe/v1/...`                                   | `http://127.0.0.1:8790/v1/...`                         |
 | Caller         | The system's backend                                                  | The web page, from the browser                         |
 | Authentication | `Authorization: Bearer <API key>`                                     | The page's `Origin` must be in `agent.allowed_origins` |
 | `certificate`  | Assigned profile (`unsch`); can be omitted if the system has only one | `id` returned by `GET /v1/certificates`                |
@@ -297,7 +297,7 @@ with the certificate installed on their computer, and the signed PDF goes back t
   import { StellaSign } from "/js/stella-sign.js"; // clients/js/stella-sign.js
 
   const DESCARGAS = "https://agent.stella.org.pe"; // R2_PUBLIC_URL (later, the UNSCH domain)
-  const agent = new StellaSign("http://127.0.0.1:8765");
+  const agent = new StellaSign("http://127.0.0.1:8790");
 
   switch (await agent.status()) {
     case "not_running":

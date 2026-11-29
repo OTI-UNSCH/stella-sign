@@ -73,11 +73,11 @@ esac
 # The agent starts in the background; give it a moment.
 i=0
 while [ $i -lt 10 ]; do
-  if curl -fsS -o /dev/null http://127.0.0.1:8765/health 2>/dev/null; then
-    say "Listo: el agente $version está en ejecución (http://127.0.0.1:8765/health)."
+  if curl -fsS -o /dev/null http://127.0.0.1:8790/health 2>/dev/null; then
+    say "Listo: el agente $version está en ejecución (http://127.0.0.1:8790/health)."
     exit 0
   fi
   i=$((i + 1))
   sleep 1
 done
-say "Instalado. El agente se inicia con la sesión; si no responde en http://127.0.0.1:8765/health, cierre y vuelva a abrir la sesión."
+say "Instalado. El agente se inicia con la sesión; si no responde en http://127.0.0.1:8790/health, cierre y vuelva a abrir la sesión."

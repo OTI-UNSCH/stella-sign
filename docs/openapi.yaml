@@ -6,7 +6,7 @@ info:
 servers:
   - url: https://firma.unsch.edu.pe
     description: Servidor (URL de ejemplo)
-  - url: http://127.0.0.1:8765
+  - url: http://127.0.0.1:8790
     description: Agente local en la PC del usuario
 security:
   - bearer: []
