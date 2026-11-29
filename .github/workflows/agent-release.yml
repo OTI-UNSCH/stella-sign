@@ -77,6 +77,35 @@ jobs:
             dist/*.tar.gz
           if-no-files-found: error
 
+  # Runs the one-line installers on clean machines against the published version (R2_PUBLIC_URL).
+  install-scripts:
+    name: install script (${{ matrix.os }})
+    if: github.event_name == 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    env:
+      STELLA_AGENT_URL: ${{ vars.R2_PUBLIC_URL || 'https://agent.stella.org.pe' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: PC/SC runtime
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libpcsclite1
+      - name: install.sh
+        if: runner.os != 'Windows'
+        run: sh packaging/install/install.sh
+      - name: install.ps1 (Windows PowerShell 5.1, as `irm … | iex`)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: Get-Content -Raw -Encoding UTF8 packaging/install/install.ps1 | Invoke-Expression
+      - name: Agent answers
+        shell: bash
+        run: |
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/health && exit 0; sleep 2; done
+          echo "::warning::el agente se instaló pero no respondió en /health (sin sesión gráfica en el runner)"
+
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
@@ -153,3 +182,6 @@ jobs:
           # Download page at the bucket root (packaging/download).
           s3 cp packaging/download/index.html "s3://$R2_BUCKET/index.html" --cache-control "no-cache" --content-type "text/html; charset=utf-8"
           s3 cp assets/logo.png "s3://$R2_BUCKET/logo.png" --cache-control "public, max-age=86400"
+          # One-line installers: curl … /install.sh | sh  and  irm … /install.ps1 | iex
+          s3 cp packaging/install/install.sh "s3://$R2_BUCKET/install.sh" --cache-control "no-cache" --content-type "text/x-shellscript; charset=utf-8"
+          s3 cp packaging/install/install.ps1 "s3://$R2_BUCKET/install.ps1" --cache-control "no-cache" --content-type "text/plain; charset=utf-8"

@@ -42,6 +42,10 @@
   details:first-of-type { border-top: 0; }
   summary { cursor: pointer; font-weight: 600; }
   ol { padding-left: 1.25rem; }
+  .cmd { display: flex; gap: .5rem; align-items: stretch; margin: .5rem 0 1rem; }
+  .cmd pre { flex: 1; margin: 0; padding: .6rem .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+  .cmd button { font: inherit; font-size: .85rem; padding: 0 .9rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  .cmd button:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -64,6 +68,18 @@
     <p class="meta" id="version" aria-live="polite"></p>
   </section>
 
+  <section aria-labelledby="terminal">
+    <h2 id="terminal">Instalar con un comando</h2>
+    <p>Descarga la última versión, verifica su SHA-256 e instala, sin las advertencias de
+      Windows o macOS por instaladores sin firma.</p>
+    <p><strong>macOS y Linux</strong> (Terminal):</p>
+    <div class="cmd"><pre><code id="cmd-sh">curl -fsSL https://agent.stella.org.pe/install.sh | sh</code></pre>
+      <button type="button" data-copy="cmd-sh">Copiar</button></div>
+    <p><strong>Windows</strong> (PowerShell, sin administrador):</p>
+    <div class="cmd"><pre><code id="cmd-ps">irm https://agent.stella.org.pe/install.ps1 | iex</code></pre>
+      <button type="button" data-copy="cmd-ps">Copiar</button></div>
+  </section>
+
   <section aria-labelledby="todos">
     <h2 id="todos">Todos los instaladores</h2>
     <ul class="files">
@@ -82,7 +98,8 @@
       <summary>Windows</summary>
       <ol>
         <li>Ejecute el archivo descargado. No necesita ser administrador.</li>
-        <li>Si aparece <em>"Windows protegió su PC"</em>, elija <strong>Más información → Ejecutar de todas formas</strong>.</li>
+        <li>Si aparece <em>"Windows protegió su PC"</em>, elija <strong>Más información → Ejecutar de todas formas</strong>
+          (o instale con el comando de PowerShell de arriba).</li>
         <li>Para el DNIe instale también el controlador del DNIe de RENIEC y conecte el lector.</li>
       </ol>
     </details>
@@ -90,7 +107,9 @@
       <summary>macOS</summary>
       <ol>
         <li>Abra el archivo <code>.pkg</code> y siga los pasos (pide la contraseña del equipo).</li>
-        <li>Si macOS no lo deja abrir, vaya a <strong>Configuración del Sistema → Privacidad y seguridad → Abrir de todos modos</strong>.</li>
+        <li>Si macOS dice que <em>no pudo verificar</em> el archivo, elija <strong>Listo</strong> y vaya a
+          <strong>Configuración del Sistema → Privacidad y seguridad → Abrir de todos modos</strong>,
+          o instale con el comando de Terminal de arriba.</li>
       </ol>
     </details>
     <details data-os="linux">
@@ -113,6 +132,16 @@
     : /Android|iPhone|iPad/i.test(ua) ? null
     : /Macintosh|Mac OS X/i.test(ua) ? "macos"
     : /Linux/i.test(ua) ? "linux" : null;
+
+  // Commands use this page's own domain, so they keep working after a domain change.
+  for (const c of document.querySelectorAll(".cmd code")) c.textContent = c.textContent.replace("https://agent.stella.org.pe", location.origin);
+  for (const b of document.querySelectorAll("[data-copy]")) {
+    b.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);
+      b.textContent = "Copiado";
+      setTimeout(() => (b.textContent = "Copiar"), 2000);
+    });
+  }
 
   const link = (k) => document.querySelector(`a[data-os="${k}"]`);
   if (os) {
