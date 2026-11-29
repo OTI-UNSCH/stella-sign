@@ -1,0 +1,96 @@
+[workspace]
+resolver = "3"
+# Hexagonal layers (checked by `make arch`): domain ← application ← adapters ← services.
+# The core (sign-domain, sign-application, sign-pades, sign-stamp, sign-x509) does no I/O.
+members = ["crates/sign-*", "crates/adapters/*", "services/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+repository = "https://github.com/unsch/stella-sign"
+
+[workspace.dependencies]
+# Core
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+base64 = "0.22"
+hex = "0.4"
+jiff = "0.2"
+
+# X.509 and cryptography
+x509-cert = { version = "0.2", default-features = false, features = ["std"] }
+sha1 = { version = "0.10", features = ["oid"] }
+sha2 = { version = "0.10", features = ["oid"] }
+rsa = { version = "0.9", features = ["sha2"] }
+p256 = { version = "0.14", features = ["ecdsa", "pkcs8"] }
+p384 = { version = "0.14", features = ["ecdsa", "pkcs8"] }
+p12-keystore = "0.4"
+pcsc = "2"
+security-framework = "3"
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse"] }
+
+# PDF and images
+lopdf = { version = "0.47", default-features = false }
+png = "0.18"
+skrifa = "0.49"
+flate2 = "1"
+crc32fast = "1"
+
+# Runtime and network
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "fs", "time", "process", "signal", "sync", "io-util"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "rustls-tls-native-roots", "http2", "charset", "system-proxy"] }
+url = "2"
+getrandom = "0.3"
+tempfile = "3"
+
+# HTTP server
+axum = { version = "0.8", default-features = false, features = ["http1", "http2", "json", "multipart", "query", "tokio", "matched-path"] }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+tower-http = { version = "0.7", features = ["cors", "limit", "request-id", "trace", "timeout", "util"] }
+http = "1"
+
+# Configuration
+config = { version = "0.15", default-features = false, features = ["toml"] }
+clap = { version = "4", features = ["derive", "env"] }
+
+# Observability: tracing + OpenTelemetry (OTLP traces, metrics and logs)
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+tracing-opentelemetry = "0.34"
+opentelemetry = "0.33"
+opentelemetry_sdk = "0.33"
+opentelemetry-otlp = { version = "0.33", default-features = false, features = ["trace", "metrics", "logs", "grpc-tonic", "tls-ring", "tls-roots", "http-proto", "reqwest-blocking-client", "reqwest-rustls"] }
+opentelemetry-semantic-conventions = { version = "0.33", features = ["semconv_experimental"] }
+opentelemetry-appender-tracing = "0.33"
+opentelemetry-http = "0.33"
+
+# Internal crates
+sign-domain = { path = "crates/sign-domain" }
+sign-application = { path = "crates/sign-application" }
+sign-pades = { path = "crates/sign-pades" }
+sign-stamp = { path = "crates/sign-stamp" }
+sign-x509 = { path = "crates/sign-x509" }
+sign-platform = { path = "crates/sign-platform" }
+sign-runtime = { path = "crates/sign-runtime" }
+sign-http = { path = "crates/adapters/sign-http" }
+sign-net = { path = "crates/adapters/sign-net" }
+sign-os = { path = "crates/adapters/sign-os" }
+sign-pkcs12 = { path = "crates/adapters/sign-pkcs12" }
+sign-dnie = { path = "crates/adapters/sign-dnie" }
+sign-certstore-macos = { path = "crates/adapters/sign-certstore-macos" }
+sign-certstore-windows = { path = "crates/adapters/sign-certstore-windows" }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

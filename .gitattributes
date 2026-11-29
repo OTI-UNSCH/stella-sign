@@ -1,0 +1,19 @@
+# Source and text files: LF everywhere (Windows checkouts too).
+* text=auto eol=lf
+
+# Binary: never convert line endings. Test PDFs have uncompressed, NUL-free content, so git
+# would otherwise guess "text" and CRLF on Windows would break their xref offsets.
+*.pdf binary
+*.p12 binary
+*.pfx binary
+*.der binary
+*.crl binary
+*.crt binary
+*.ttf binary
+*.png binary
+*.ico binary
+*.war binary
+*.zip binary
+
+# PEM keys and certificates are text but must stay byte-exact for the tests.
+*.pem -text

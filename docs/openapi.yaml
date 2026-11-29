@@ -1,0 +1,309 @@
+openapi: 3.1.0
+info:
+  title: stella-sign
+  version: 0.1.0
+  summary: Firma y validación PAdES de la UNSCH (servidor y agente local comparten esta API).
+servers:
+  - url: https://firma.unsch.edu.pe
+    description: Servidor (URL de ejemplo)
+  - url: http://127.0.0.1:8765
+    description: Agente local en la PC del usuario
+security:
+  - bearer: []
+  - apiKey: []
+paths:
+  /health:
+    get:
+      summary: Liveness
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { status: { const: ok } } }
+  /v1/info:
+    get:
+      summary: Versión, modo y capacidades
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Info" }
+  /v1/fonts:
+    get:
+      summary: Fuentes disponibles para el sello
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string }
+                    name: { type: string, description: Nombre PostScript }
+                    bold: { type: boolean }
+                    default: { type: boolean }
+  /v1/certificates:
+    get:
+      summary: Certificados que el llamante puede usar
+      parameters:
+        - name: can
+          in: query
+          description: DNI o CAN para elegir el DNIe (agente)
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Certificate" } }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/sign:
+    post:
+      summary: Firma un PDF
+      parameters:
+        - name: traceparent
+          in: header
+          description: W3C Trace Context (opcional)
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [document]
+              properties:
+                document: { type: string, format: binary, description: PDF }
+                options:
+                  type: string
+                  contentMediaType: application/json
+                  description: JSON de SignOptions
+                logo: { type: string, format: binary, description: PNG para el sello de esta firma }
+            encoding:
+              options: { contentType: application/json }
+      responses:
+        "200":
+          description: PDF firmado (o JSON con `Accept application/json`)
+          headers:
+            X-Signature-Level: { schema: { enum: [PAdES-B-B, PAdES-B-T, PAdES-B-LT] } }
+            X-Document-Sha256: { schema: { type: string } }
+            X-Signed-Pages: { schema: { type: string, example: "1,2" } }
+            X-Watermarked: { schema: { type: boolean } }
+            X-Trace-Id: { schema: { type: string } }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            application/json:
+              schema: { $ref: "#/components/schemas/SignResponse" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/sign/batch:
+    post:
+      summary: Firma varios PDF con el mismo certificado y opciones
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [documents]
+              properties:
+                documents:
+                  type: array
+                  items: { type: string, format: binary }
+                  description: Repetir la parte por cada PDF
+                options:
+                  type: string
+                  contentMediaType: application/json
+                  description: JSON de SignOptions (para todos)
+                logo: { type: string, format: binary }
+            encoding:
+              options: { contentType: application/json }
+      responses:
+        "200":
+          description: ZIP con los PDF firmados y resultado.json (o JSON con `Accept application/json`)
+          headers:
+            X-Batch-Signed: { schema: { type: integer } }
+            X-Batch-Failed: { schema: { type: integer } }
+          content:
+            application/zip:
+              schema: { type: string, format: binary }
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchResponse" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/validate:
+    post:
+      summary: Valida las firmas de un PDF
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [document]
+              properties:
+                document: { type: string, format: binary }
+      responses:
+        "200":
+          description: Resultado por firma
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ValidateResponse" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, description: "API key del sistema (servidor)" }
+    apiKey: { type: apiKey, in: header, name: X-API-Key }
+  responses:
+    Problem:
+      description: Error (RFC 9457)
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    SignOptions:
+      type: object
+      additionalProperties: false
+      properties:
+        certificate: { type: string, description: "Perfil (servidor) o id de /v1/certificates (agente)" }
+        pin: { type: string, description: PIN del DNIe (agente) }
+        placements:
+          type: array
+          maxItems: 50
+          description: Una firma por elemento; vacío = una firma en el siguiente lugar libre de la página por defecto
+          items:
+            type: object
+            additionalProperties: false
+            required: [page]
+            properties:
+              page:
+                oneOf:
+                  - { type: integer, minimum: 1 }
+                  - { enum: [first, last] }
+              x: { type: number, minimum: 0, maximum: 1, description: "Esquina superior izquierda del sello (fracción, desde la izquierda); sin x/y = automático" }
+              y: { type: number, minimum: 0, maximum: 1, description: "Fracción desde arriba" }
+        reason: { type: string, default: Firma Digital }
+        role: { type: string }
+        font: { type: string, description: "id de GET /v1/fonts" }
+        font_size: { type: number, minimum: 4, maximum: 16 }
+        logo: { type: boolean, description: "false = sin logo; con la parte multipart `logo` se usa ese PNG" }
+        watermark: { type: [boolean, "null"], description: "null = valor del servidor" }
+        timestamp: { type: boolean, default: true }
+    SignResponse:
+      type: object
+      properties:
+        filename: { type: string }
+        sha256: { type: string }
+        level: { enum: [PAdES-B-B, PAdES-B-T, PAdES-B-LT] }
+        pages: { type: array, items: { type: integer } }
+        fields: { type: array, items: { type: string } }
+        watermarked: { type: boolean }
+        timestamped: { type: boolean }
+        ltv: { type: boolean }
+        signer:
+          type: object
+          properties:
+            common_name: { type: string }
+            subject: { type: string }
+            issuer: { type: string }
+            serial: { type: string }
+        document: { type: string, contentEncoding: base64 }
+    BatchResponse:
+      type: object
+      properties:
+        signed: { type: integer }
+        failed: { type: integer }
+        trace_id: { type: string }
+        documents:
+          type: array
+          items:
+            type: object
+            properties:
+              filename: { type: string }
+              status: { enum: [signed, failed] }
+              signed_filename: { type: string }
+              sha256: { type: string }
+              level: { enum: [PAdES-B-B, PAdES-B-T, PAdES-B-LT] }
+              pages: { type: array, items: { type: integer } }
+              watermarked: { type: boolean }
+              document: { type: string, contentEncoding: base64, description: Solo en la respuesta JSON }
+              error:
+                type: object
+                properties:
+                  type: { type: string }
+                  detail: { type: string }
+    Certificate:
+      type: object
+      properties:
+        id: { type: string }
+        common_name: { type: string }
+        subject: { type: string }
+        issuer: { type: string }
+        serial_number: { type: string }
+        dni: { type: string }
+        not_before: { type: string, format: date-time }
+        not_after: { type: string, format: date-time }
+        is_valid: { type: boolean }
+        source: { type: string }
+    ValidateResponse:
+      type: object
+      properties:
+        valid: { type: boolean, description: Al menos una firma y todas válidas }
+        signatures:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              signer_name: { type: string }
+              dni: { type: string }
+              subject: { type: string }
+              issuer: { type: string }
+              serial: { type: string }
+              reason: { type: [string, "null"] }
+              location: { type: [string, "null"] }
+              date: { type: string }
+              valid: { type: boolean }
+              intact: { type: boolean }
+              signature_valid: { type: boolean }
+              coverage: { enum: [entire_file, entire_revision, partial] }
+              trusted: { type: boolean }
+              revocation: { enum: [good, revoked, unknown] }
+              timestamp: { type: [string, "null"], format: date-time }
+              ltv: { type: boolean }
+              problems: { type: array, items: { type: string } }
+    Info:
+      type: object
+      properties:
+        name: { type: string }
+        version: { type: string }
+        mode: { enum: [server, agent] }
+        organization: { type: string }
+        features:
+          type: object
+          properties:
+            watermark: { type: boolean }
+            watermark_default: { type: boolean }
+            timestamp: { type: boolean }
+            ltv: { type: boolean }
+            max_document_mb: { type: integer }
+            max_batch_documents: { type: integer }
+            max_batch_mb: { type: integer }
+    Problem:
+      type: object
+      required: [type, title, status, detail]
+      properties:
+        type:
+          enum: [invalid_request, invalid_pin, can_required, unauthorized, forbidden, not_found,
+                 unsupported_document, batch_failed, conflict, unavailable, internal]
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        trace_id: { type: string }

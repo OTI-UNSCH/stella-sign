@@ -59,3 +59,17 @@ tmp/
 
 # --- Claude Code (config local) ---
 .claude/settings.local.json
+
+# --- stella-sign ---
+# Config por máquina (claves de API hasheadas, rutas a .pfx) y datos de ejecución
+config/*.local.toml
+data/
+certs/
+firmado*.pdf
+
+# PKI de PRUEBA (sin valor legal): sí se versiona, las pruebas la necesitan
+!testdata/**/*.pem
+!testdata/**/*.p12
+!testdata/**/*.key
+!testdata/**/*.crt
+!testdata/**/*.cer

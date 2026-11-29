@@ -1,0 +1,25 @@
+[package]
+name = "sign-application"
+description = "Casos de uso de stella-sign: firmar, validar y listar certificados"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sign-domain.workspace = true
+sign-x509.workspace = true
+sign-pades.workspace = true
+sign-stamp.workspace = true
+tracing.workspace = true
+sha2.workspace = true
+hex.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+sign-pkcs12.workspace = true
+base64.workspace = true
+
+[lints]
+workspace = true
