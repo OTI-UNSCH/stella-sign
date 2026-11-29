@@ -275,30 +275,56 @@ Spring `WebClient` con `MultipartBodyBuilder` (`document` y `options`).
 
 ## Ejemplo: navegador → agente (DNIe del usuario)
 
-Requisitos: el agente instalado y en ejecución en la PC del usuario, y el origen del sitio en
-`allowed_origins` (`%APPDATA%\stella-sign\agent.local.toml`, `~/Library/Application Support/stella-sign/agent.local.toml`
-o `~/.config/stella-sign/agent.local.toml`):
+Requisitos: el agente instalado en la PC de quien firma ([`agente.md`](agente.md)) y el origen
+del sitio en `allowed_origins`. Los instaladores ya traen los sitios de `AGENT_ALLOWED_ORIGINS`;
+para probar en una PC sin publicar una versión, `agent.local.toml` en la carpeta del usuario
+(`%APPDATA%\stella-sign\`, `~/Library/Application Support/stella-sign/` o `~/.config/stella-sign/`):
 
 ```toml
 [agent]
-allowed_origins = ["https://intranet.unsch.edu.pe"]
+allowed_origins = ["https://certificados.unsch.edu.pe", "http://localhost:5173"]
 ```
+
+Flujo típico (por ejemplo, el sistema de certificados: el funcionario firma con su DNIe o con
+el certificado instalado en su equipo, y el PDF firmado vuelve al backend):
 
 ```html
 <script type="module">
   import { StellaSign } from "/js/stella-sign.js"; // clients/js/stella-sign.js
 
+  const DESCARGAS = "https://descargas.unsch.edu.pe"; // R2_PUBLIC_URL
   const agent = new StellaSign("http://127.0.0.1:8765");
-  if (!(await agent.available())) alert("Instale e inicie el agente de firma de la UNSCH");
 
-  const [cert] = await agent.certificates();          // DNIe / certificados del usuario
-  const pin = prompt(`PIN de ${cert.common_name}`);
-  const signed = await agent.sign(fileInput.files[0], {
-    certificate: cert.id, pin, reason: "Doy conformidad", placements: [{ page: "last" }],
+  switch (await agent.status()) {
+    case "not_running":
+      // Ofrecer la descarga del instalador para su sistema (null en celulares).
+      showInstall(StellaSign.installerUrl(DESCARGAS));
+      return;
+    case "origin_not_allowed":
+      alert("Este sitio no está autorizado en el agente de firma. Contacte a la OTI.");
+      return;
+  }
+
+  // DNIe y certificados del equipo; con DNIe se puede filtrar por DNI: agent.certificates(dni)
+  const certs = await agent.certificates();
+  const cert = await chooseCertificate(certs);        // id, common_name, dni, issuer, not_after, is_valid, source
+  const pin = await askPin(cert);                     // PIN del DNIe o del token; vacío si el certificado no lo pide
+
+  const signed = await agent.sign(pdfBlob, {
+    certificate: cert.id, pin,
+    reason: "Certificado de estudios", role: "Secretario General",
+    placements: [{ page: "last" }],                    // o {page: 1, x: 0.62, y: 0.88}
   });                                                   // el usuario confirma en un diálogo
-  // signed.blob → subirlo a tu backend
+  await fetch("/api/certificados/123/firmado", { method: "POST", body: signed.blob });
+
+  // Varios certificados de una vez: un solo PIN y una sola confirmación
+  // const r = await agent.signBatch(pdfs, { certificate: cert.id, pin });
 </script>
 ```
+
+El backend debería validar lo que recibe antes de guardarlo (`POST /v1/validate` del servidor,
+o al menos comprobar que el PDF trae la firma esperada): la página corre en el navegador del
+usuario.
 
 Chrome pide permiso de **Private Network Access** para que una página pública llame a
 `127.0.0.1`; el agente responde ese preflight cuando el origen está permitido.
