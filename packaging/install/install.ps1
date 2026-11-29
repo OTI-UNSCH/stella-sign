@@ -26,7 +26,10 @@
     $actual = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLowerInvariant()
     if ($actual -ne $i.sha256.ToLowerInvariant()) { throw "SHA-256 no coincide (esperado $($i.sha256), obtenido $actual)." }
     Write-Host 'SHA-256 verificado. Instalando...'
-    $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+    # Not -Wait: it also waits for child processes, and the installer leaves the agent running.
+    $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
+    $null = $p.Handle  # keeps ExitCode available after exit (Windows PowerShell 5.1)
+    if (-not $p.WaitForExit(600000)) { throw 'El instalador no terminó en 10 minutos.' }
     if ($p.ExitCode -ne 0) { throw "El instalador terminó con código $($p.ExitCode)." }
   } finally {
     Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
