@@ -10,8 +10,10 @@
 # Loopback only: the agent never listens on the network.
 host = "127.0.0.1"
 port = 8765
-# Web pages allowed to use the agent (exact scheme://host[:port]).
-# Env: STELLA__AGENT__ALLOWED_ORIGINS=https://intranet.unsch.edu.pe,https://sga.unsch.edu.pe
+# Web pages allowed to use the agent: exact scheme://host[:port], or scheme://*.domain for
+# every subdomain (https://*.unsch.edu.pe matches https://intranet.unsch.edu.pe, not
+# https://unsch.edu.pe nor http://…).
+# Env: STELLA__AGENT__ALLOWED_ORIGINS=https://*.unsch.edu.pe,http://localhost:5173
 allowed_origins = []
 # Ask the user in a native dialog before a web page signs.
 confirm_signing = true

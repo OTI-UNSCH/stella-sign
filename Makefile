@@ -14,7 +14,7 @@ OTLP_GRPC ?= 4317
 .PHONY: help version dev/setup run/server run/agent dev build release check fmt fmt/fix lint arch test \
         test/out test/pdfs config/check key/generate key/hash docker/build docker/run \
         observability/up observability/down doc clean \
-        package/config package/macos package/linux package/windows
+        package/config package/macos package/linux package/windows github/config
 
 # Información
 help:
@@ -77,7 +77,7 @@ release:
 	  src=target/release/$$b; test -f $$src.exe && src=$$src.exe; \
 	  cp $$src $(DIST)/; echo "$(DIST)/$$(basename $$src)"; done
 
-# Instaladores del agente en dist/ (AGENT_ALLOWED_ORIGINS="https://a.unsch.edu.pe,https://b.unsch.edu.pe")
+# Instaladores del agente en dist/ (AGENT_ALLOWED_ORIGINS="https://*.unsch.edu.pe")
 package/config:
 	@packaging/agent-config.sh $(DIST)/agent.toml
 
@@ -105,6 +105,18 @@ package/windows: package/config
 	  /DConfigFile="$$(cygpath -w "$$PWD/$(DIST)/agent.toml")" \
 	  /DOutDir="$$(cygpath -w "$$PWD/$(DIST)")" \
 	  "$$(cygpath -w "$$PWD/packaging/windows/stella-sign-agent.iss")"
+
+# Configuración de la CI en GitHub desde un .env (ENV=.env.prod; plantilla: .env.example)
+ENV ?= .env.prod
+GH_SECRETS := R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY
+github/config:
+	@test -f $(ENV) || { echo "falta $(ENV): cp .env.example $(ENV) y complétalo"; exit 1; }
+	@set -euo pipefail; while IFS= read -r line; do \
+	  [[ $$line =~ ^([A-Z0-9_]+)=(.*)$$ ]] || continue; k=$${BASH_REMATCH[1]}; v=$${BASH_REMATCH[2]}; \
+	  [ -n "$$v" ] || { echo "  $$k vacío, se omite"; continue; }; \
+	  if [[ " $(GH_SECRETS) " == *" $$k "* ]]; then printf '%s' "$$v" | gh secret set "$$k"; \
+	  else gh variable set "$$k" --body "$$v"; gh secret delete "$$k" >/dev/null 2>&1 || true; fi; \
+	done < $(ENV)
 
 # Calidad (lo mismo que la CI): formato, clippy, arquitectura hexagonal y pruebas
 check: fmt lint arch test

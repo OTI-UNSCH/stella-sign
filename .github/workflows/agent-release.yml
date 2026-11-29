@@ -1,11 +1,12 @@
 # Instaladores del agente (Windows, macOS, Linux). En un tag v* los adjunta a la release de
 # GitHub y los publica en Cloudflare R2; en PR solo comprueba que se construyen.
 #
-# Variables del repositorio (Settings → Secrets and variables → Actions → Variables):
-#   AGENT_ALLOWED_ORIGINS  https://certificados.unsch.edu.pe,https://intranet.unsch.edu.pe
+# Configuración: .env.example (se sube con `make github/config`). Variables del repositorio
+# (Settings → Secrets and variables → Actions → Variables; también se aceptan como secretos):
+#   AGENT_ALLOWED_ORIGINS  https://*.unsch.edu.pe (todos los subdominios; separar con comas)
 #   AGENT_TSA_URL          (opcional) sello de tiempo por defecto del agente
 #   R2_BUCKET              nombre del bucket
-#   R2_PUBLIC_URL          https://descargas.unsch.edu.pe (dominio público del bucket)
+#   R2_PUBLIC_URL          https://agent.stella.org.pe (dominio público del bucket)
 # Secretos: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (token de R2 con escritura
 # solo en ese bucket). Sin ellos no se sube nada a R2.
 name: Agent installers
@@ -23,8 +24,8 @@ permissions:
   contents: read
 
 env:
-  AGENT_ALLOWED_ORIGINS: ${{ vars.AGENT_ALLOWED_ORIGINS }}
-  AGENT_TSA_URL: ${{ vars.AGENT_TSA_URL }}
+  AGENT_ALLOWED_ORIGINS: ${{ vars.AGENT_ALLOWED_ORIGINS || secrets.AGENT_ALLOWED_ORIGINS }}
+  AGENT_TSA_URL: ${{ vars.AGENT_TSA_URL || secrets.AGENT_TSA_URL }}
 
 jobs:
   build:
@@ -97,7 +98,7 @@ jobs:
       - name: Checksums y latest.json
         env:
           V: ${{ steps.v.outputs.version }}
-          BASE: ${{ vars.R2_PUBLIC_URL }}
+          BASE: ${{ vars.R2_PUBLIC_URL || secrets.R2_PUBLIC_URL }}
         run: |
           cd dist
           sha256sum *.exe *.pkg *.tar.gz >SHA256SUMS.txt
@@ -132,7 +133,7 @@ jobs:
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || secrets.R2_BUCKET }}
         run: |
           if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$R2_ACCOUNT_ID" ] || [ -z "$R2_BUCKET" ]; then
             echo "::warning::faltan R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY o R2_BUCKET: no se publica en R2"
@@ -149,3 +150,6 @@ jobs:
           latest "dist/stella-sign-agent-$V-macos-universal.pkg" stella-sign-agent-macos-universal.pkg
           latest "dist/stella-sign-agent-$V-linux-x64.tar.gz" stella-sign-agent-linux-x64.tar.gz
           s3 cp dist/latest.json "$dest/latest.json" --cache-control "no-cache" --content-type application/json
+          # Download page at the bucket root (packaging/download).
+          s3 cp packaging/download/index.html "s3://$R2_BUCKET/index.html" --cache-control "no-cache" --content-type "text/html; charset=utf-8"
+          s3 cp assets/logo.png "s3://$R2_BUCKET/logo.png" --cache-control "public, max-age=86400"

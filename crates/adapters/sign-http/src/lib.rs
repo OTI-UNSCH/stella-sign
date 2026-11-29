@@ -50,7 +50,8 @@ pub struct HttpOptions {
     pub body_limit: usize,
     /// Largest `POST /v1/sign/batch` body.
     pub batch_body_limit: usize,
-    /// Browser origins allowed by CORS; empty = no CORS headers, `*` = any.
+    /// Browser origins allowed by CORS; empty = no CORS headers, `*` = any,
+    /// `https://*.domain` = its subdomains (same rules as [`auth::origin_allowed`]).
     pub cors_origins: Vec<String>,
     /// Answer Chrome's Private Network Access preflight (public page → localhost agent).
     pub private_network: bool,
@@ -64,11 +65,12 @@ fn cors(opts: &HttpOptions) -> Option<CorsLayer> {
     let origin = if opts.cors_origins.iter().any(|o| o == "*") {
         AllowOrigin::any()
     } else {
-        AllowOrigin::list(
-            opts.cors_origins
-                .iter()
-                .filter_map(|o| HeaderValue::from_str(o).ok()),
-        )
+        let patterns = opts.cors_origins.clone();
+        AllowOrigin::predicate(move |origin: &HeaderValue, _| {
+            origin
+                .to_str()
+                .is_ok_and(|o| auth::origin_allowed(&patterns, o))
+        })
     };
     Some(
         CorsLayer::new()

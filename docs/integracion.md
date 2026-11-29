@@ -279,13 +279,14 @@ Spring `WebClient` con `MultipartBodyBuilder` (`document` y `options`).
 ## Ejemplo: navegador → agente (DNIe del usuario)
 
 Requisitos: el agente instalado en la PC de quien firma ([`agente.md`](agente.md)) y el origen
-del sitio en `allowed_origins`. Los instaladores ya traen los sitios de `AGENT_ALLOWED_ORIGINS`;
+del sitio en `allowed_origins`. Los instaladores ya traen `AGENT_ALLOWED_ORIGINS`
+(`https://*.unsch.edu.pe`: todo subdominio de la universidad con `https`);
 para probar en una PC sin publicar una versión, `agent.local.toml` en la carpeta del usuario
 (`%APPDATA%\stella-sign\`, `~/Library/Application Support/stella-sign/` o `~/.config/stella-sign/`):
 
 ```toml
 [agent]
-allowed_origins = ["https://certificados.unsch.edu.pe", "http://localhost:5173"]
+allowed_origins = ["https://*.unsch.edu.pe", "http://localhost:5173"]
 ```
 
 Flujo típico (por ejemplo, el sistema de certificados: el funcionario firma con su DNIe o con
@@ -295,7 +296,7 @@ el certificado instalado en su equipo, y el PDF firmado vuelve al backend):
 <script type="module">
   import { StellaSign } from "/js/stella-sign.js"; // clients/js/stella-sign.js
 
-  const DESCARGAS = "https://descargas.unsch.edu.pe"; // R2_PUBLIC_URL
+  const DESCARGAS = "https://agent.stella.org.pe"; // R2_PUBLIC_URL (luego, el dominio de la UNSCH)
   const agent = new StellaSign("http://127.0.0.1:8765");
 
   switch (await agent.status()) {

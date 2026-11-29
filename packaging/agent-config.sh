@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Writes the agent.toml the installers put next to the executable: the institution's settings.
 #
-#   AGENT_ALLOWED_ORIGINS="https://certificados.unsch.edu.pe,https://intranet.unsch.edu.pe" \
+#   AGENT_ALLOWED_ORIGINS="https://*.unsch.edu.pe" \
 #   AGENT_TSA_URL="" packaging/agent-config.sh dist/agent.toml
 #
 # Each user can still override it in their own agent.local.toml (see config/agent.toml).
@@ -14,9 +14,10 @@ IFS=',' read -r -a raw <<<"${AGENT_ALLOWED_ORIGINS:-}"
 for o in ${raw[@]+"${raw[@]}"}; do
   o=$(echo "$o" | tr -d '[:space:]')
   [ -z "$o" ] && continue
-  # scheme://host[:port], nothing else (it is written into TOML and compared byte by byte).
-  if ! [[ $o =~ ^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$ ]]; then
-    echo "origen inválido: '$o' (se espera https://host[:puerto])" >&2
+  # scheme://host[:port] or scheme://*.domain[:port] (every subdomain), nothing else: it is
+  # written into TOML as is.
+  if ! [[ $o =~ ^https?://(\*\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*(:[0-9]{1,5})?$ ]]; then
+    echo "origen inválido: '$o' (se espera https://host[:puerto] o https://*.dominio)" >&2
     exit 1
   fi
   origins+=("\"$o\"")

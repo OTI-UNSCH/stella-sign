@@ -64,7 +64,7 @@ export class StellaSign {
 
   /**
    * Installer link for the visitor's OS, or null (phones, unknown OS).
-   * @param {string} downloads public URL of the downloads bucket (https://descargas.unsch.edu.pe)
+   * @param {string} downloads public URL of the downloads bucket (https://agent.stella.org.pe)
    */
   static installerUrl(downloads, userAgent = globalThis.navigator?.userAgent ?? "") {
     const file = /Windows/i.test(userAgent)
