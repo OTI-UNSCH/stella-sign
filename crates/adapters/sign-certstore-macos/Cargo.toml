@@ -9,11 +9,12 @@ publish.workspace = true
 
 [dependencies]
 sign-domain.workspace = true
+
+# The store only exists on macOS: elsewhere the crate is empty.
+[target.'cfg(target_os = "macos")'.dependencies]
 sign-x509.workspace = true
 tokio.workspace = true
 tracing.workspace = true
-
-[target.'cfg(target_os = "macos")'.dependencies]
 security-framework.workspace = true
 
 [dev-dependencies]
@@ -21,6 +22,8 @@ rsa.workspace = true
 p256.workspace = true
 sha2.workspace = true
 tempfile.workspace = true
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
 tokio.workspace = true
 
 [lints]
