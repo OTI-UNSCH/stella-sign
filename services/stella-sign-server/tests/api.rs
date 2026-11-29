@@ -73,6 +73,7 @@ certificates = []
     let sources = sign_platform::Sources {
         app: "nada".into(),
         defaults: settings::DEFAULTS,
+        system: None,
         dir: dir.path().into(),
         env: None,
         file: Some(file),

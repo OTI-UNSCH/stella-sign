@@ -85,6 +85,7 @@ mod tests {
         let s: Settings = sign_platform::Sources {
             app: "nada".into(),
             defaults: DEFAULTS,
+            system: None,
             dir: "no-existe".into(),
             env: None,
             file: None,

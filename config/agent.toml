@@ -3,6 +3,8 @@
 # Same precedence as the server, with files named agent*.toml. The config directory defaults to
 # the user's one (macOS: ~/Library/Application Support/stella-sign, Linux: ~/.config/stella-sign,
 # Windows: %APPDATA%\stella-sign) unless STELLA_CONFIG_DIR is set.
+# Below those files, an agent.toml next to the executable (written by the installer with the
+# institution's allowed_origins) is read first, so each user can still override it.
 
 [agent]
 # Loopback only: the agent never listens on the network.
