@@ -61,6 +61,10 @@ jobs:
       - name: make ${{ matrix.target }}
         shell: bash
         run: |
+          if [[ $GITHUB_REF == refs/tags/* && -z $AGENT_ALLOWED_ORIGINS ]]; then
+            echo "::error::falta la variable AGENT_ALLOWED_ORIGINS: el agente publicado no serviría a ningún sitio"
+            exit 1
+          fi
           [ "${{ matrix.name }}" = windows ] && export PATH="/c/Program Files (x86)/Inno Setup 6:$PATH"
           make ${{ matrix.target }}
       - uses: actions/upload-artifact@v4

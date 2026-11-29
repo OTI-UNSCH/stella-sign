@@ -10,7 +10,8 @@ set -euo pipefail
 out=${1:?uso: packaging/agent-config.sh ARCHIVO}
 origins=()
 IFS=',' read -r -a raw <<<"${AGENT_ALLOWED_ORIGINS:-}"
-for o in "${raw[@]}"; do
+# ${a[@]+…}: bash 3.2 (macOS) treats an empty array as unset under `set -u`.
+for o in ${raw[@]+"${raw[@]}"}; do
   o=$(echo "$o" | tr -d '[:space:]')
   [ -z "$o" ] && continue
   # scheme://host[:port], nothing else (it is written into TOML and compared byte by byte).
