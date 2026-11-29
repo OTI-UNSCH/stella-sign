@@ -97,11 +97,14 @@ package/linux: package/config
 	@rm -rf $(DIST)/stella-sign-agent-$(VERSION)-linux-x64
 	@echo $(DIST)/stella-sign-agent-$(VERSION)-linux-x64.tar.gz
 
-# En Windows con Inno Setup 6 (ISCC en el PATH)
+# En Windows (Git Bash) con Inno Setup 6 (ISCC en el PATH)
 package/windows: package/config
 	$(CARGO) build --release --locked -p stella-sign-agent
-	ISCC /DAppVersion=$(VERSION) /DBinDir=$$PWD/target/release /DConfigFile=$$PWD/$(DIST)/agent.toml \
-	  /DOutDir=$$PWD/$(DIST) packaging/windows/stella-sign-agent.iss
+	MSYS2_ARG_CONV_EXCL='*' ISCC /DAppVersion=$(VERSION) \
+	  /DBinDir="$$(cygpath -w "$$PWD/target/release")" \
+	  /DConfigFile="$$(cygpath -w "$$PWD/$(DIST)/agent.toml")" \
+	  /DOutDir="$$(cygpath -w "$$PWD/$(DIST)")" \
+	  "$$(cygpath -w "$$PWD/packaging/windows/stella-sign-agent.iss")"
 
 # Calidad (lo mismo que la CI): formato, clippy, arquitectura hexagonal y pruebas
 check: fmt lint arch test
