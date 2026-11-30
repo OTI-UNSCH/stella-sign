@@ -115,7 +115,7 @@ jobs:
                    "$HOME/.local/share/stella-sign/bin" "$HOME/.config/autostart/stella-sign-agent.desktop"; do
             [ ! -e "$f" ] || { echo "::error::quedó $f"; exit 1; }
           done
-          sh packaging/install/uninstall.sh | grep -q "no está instalado"
+          sh packaging/install/uninstall.sh | grep -q "not installed"
       - name: uninstall.ps1 (as `irm … | iex`)
         if: runner.os == 'Windows'
         shell: powershell
@@ -125,8 +125,7 @@ jobs:
           if (Test-Path "$env:LOCALAPPDATA\Programs\stella-sign\stella-sign-agent.exe") { throw 'quedó el ejecutable' }
           if (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name StellaSignAgent -ErrorAction SilentlyContinue) { throw 'quedó el inicio con la sesión' }
           $out = Get-Content -Raw -Encoding UTF8 packaging/install/uninstall.ps1 | Invoke-Expression 6>&1 | Out-String
-          # ASCII only: Windows PowerShell 5.1 reads this step as ANSI.
-          if ($out -notmatch 'no est. instalado') { throw "second uninstall: $out" }
+          if ($out -notmatch 'not installed') { throw "second uninstall: $out" }
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
