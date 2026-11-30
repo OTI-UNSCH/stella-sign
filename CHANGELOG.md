@@ -3,6 +3,15 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con
 [SemVer](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Cambiado
+
+- Los scripts de instalación y desinstalación hablan en inglés, con colores (salvo `NO_COLOR` o
+  salida redirigida) y una barra de progreso con porcentaje y MB en lugar de la de `curl`.
+  Al terminar muestran el comando para desinstalar (o para volver a instalar).
+- macOS: la contraseña se pide con un mensaje claro (`Password for <usuario>:`).
+
 ## [0.3.0] - 2026-11-29
 
 Puerto propio para el agente y desinstalación con un comando.

@@ -10,37 +10,87 @@
   $ProgressPreference = 'SilentlyContinue'
   [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
+  function Step($t) { Write-Host '==> ' -ForegroundColor Cyan -NoNewline; Write-Host $t -ForegroundColor White }
+  function Ok($t, $dim) {
+    Write-Host 'OK  ' -ForegroundColor Green -NoNewline; Write-Host $t -NoNewline
+    if ($dim) { Write-Host " $dim" -ForegroundColor DarkGray } else { Write-Host '' }
+  }
+  function Warn($t) { Write-Host '!   ' -ForegroundColor Yellow -NoNewline; Write-Host $t }
+  $tty = -not [Console]::IsOutputRedirected
+
+  # Streams $url to $out, drawing "  [##########----------]  52%  6.1 / 11.8 MB" on a console.
+  function Download($url, $out) {
+    $res = [Net.WebRequest]::Create($url).GetResponse()
+    try {
+      $total = $res.ContentLength
+      $in = $res.GetResponseStream()
+      $file = [IO.File]::Create($out)
+      try {
+        $buf = New-Object byte[] 65536
+        $done = 0; $shown = -1
+        while (($n = $in.Read($buf, 0, $buf.Length)) -gt 0) {
+          $file.Write($buf, 0, $n); $done += $n
+          if ($tty -and $total -gt 0) {
+            $pct = [int][Math]::Floor($done * 100 / $total)
+            if ($pct -ne $shown) {
+              $shown = $pct; $full = [int][Math]::Floor($pct * 28 / 100)
+              Write-Host "`r  " -NoNewline
+              Write-Host (([string][char]0x2588) * $full) -ForegroundColor Cyan -NoNewline
+              Write-Host (([string][char]0x2591) * (28 - $full)) -ForegroundColor DarkGray -NoNewline
+              Write-Host (' {0,3}%  {1:N1} / {2:N1} MB ' -f $pct, ($done / 1MB), ($total / 1MB)) -NoNewline
+            }
+          }
+        }
+        if ($tty -and $total -gt 0) { Write-Host '' }
+      } finally { $file.Dispose(); $in.Dispose() }
+    } finally { $res.Dispose() }
+  }
+
   $base = if ($env:STELLA_AGENT_URL) { $env:STELLA_AGENT_URL.TrimEnd('/') } else { 'https://agent.stella.org.pe' }
-  if (-not [Environment]::Is64BitOperatingSystem) { throw 'El agente solo está disponible para Windows de 64 bits.' }
+  if (-not [Environment]::Is64BitOperatingSystem) { throw 'The agent is only available for 64-bit Windows.' }
 
   $latest = Invoke-RestMethod -UseBasicParsing "$base/stella-sign-agent/latest.json"
   $i = $latest.installers.windows
-  if (-not $i -or -not $i.url -or -not $i.sha256 -or $i.file -match '[\\/]') { throw 'latest.json no tiene un instalador válido para Windows.' }
+  if (-not $i -or -not $i.url -or -not $i.sha256 -or $i.file -match '[\\/]') { throw 'latest.json has no valid installer for Windows.' }
+
+  Write-Host ''
+  Write-Host '  UNSCH digital signature agent ' -ForegroundColor White -NoNewline
+  Write-Host $latest.version -ForegroundColor Cyan -NoNewline
+  Write-Host ' for Windows'
+  Write-Host ''
 
   $dir = Join-Path ([IO.Path]::GetTempPath()) ("stella-sign-" + [guid]::NewGuid())
   New-Item -ItemType Directory -Path $dir | Out-Null
   try {
     $exe = Join-Path $dir $i.file
-    Write-Host "Descargando el agente de firma $($latest.version) para Windows..."
-    Invoke-WebRequest -UseBasicParsing -Uri $i.url -OutFile $exe
+    Step "Downloading $($i.file)"
+    Download $i.url $exe
     $actual = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLowerInvariant()
-    if ($actual -ne $i.sha256.ToLowerInvariant()) { throw "SHA-256 no coincide (esperado $($i.sha256), obtenido $actual)." }
-    Write-Host 'SHA-256 verificado. Instalando...'
+    if ($actual -ne $i.sha256.ToLowerInvariant()) { throw "SHA-256 mismatch (expected $($i.sha256), got $actual)." }
+    Ok 'SHA-256 verified' $actual
+
+    Step 'Installing'
     # Not -Wait: it also waits for child processes, and the installer leaves the agent running.
     $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
     $null = $p.Handle  # keeps ExitCode available after exit (Windows PowerShell 5.1)
-    if (-not $p.WaitForExit(600000)) { throw 'El instalador no terminó en 10 minutos.' }
-    if ($p.ExitCode -ne 0) { throw "El instalador terminó con código $($p.ExitCode)." }
+    if (-not $p.WaitForExit(600000)) { throw 'The installer did not finish in 10 minutes.' }
+    if ($p.ExitCode -ne 0) { throw "The installer exited with code $($p.ExitCode)." }
+    Ok 'Installed; it starts by itself at every login'
   } finally {
     Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
   }
 
+  $health = 'http://127.0.0.1:8790/health'
+  $running = $false
   foreach ($n in 1..10) {
-    try {
-      Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 'http://127.0.0.1:8790/health' | Out-Null
-      Write-Host "Listo: el agente $($latest.version) está en ejecución (http://127.0.0.1:8790/health)."
-      return
-    } catch { Start-Sleep -Seconds 1 }
+    try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 $health | Out-Null; $running = $true; break }
+    catch { Start-Sleep -Seconds 1 }
   }
-  Write-Host 'Instalado. El agente se inicia con la sesión; si no responde en http://127.0.0.1:8790/health, cierre y vuelva a abrir la sesión.'
+  if ($running) { Ok "Agent $($latest.version) is running" $health }
+  else { Warn "The agent does not answer on $health yet: sign out and back in" }
+
+  Write-Host ''
+  Write-Host '  Uninstall: ' -ForegroundColor DarkGray -NoNewline
+  Write-Host "irm $base/uninstall.ps1 | iex"
+  Write-Host ''
 }

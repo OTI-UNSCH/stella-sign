@@ -1,6 +1,6 @@
 #!/bin/sh
-# Instala el agente de firma para el usuario actual (sin root):  ./install.sh
-# Requiere pcscd y el controlador del lector para el DNIe, y zenity o kdialog para la confirmación.
+# Installs the signing agent for the current user (no root):  ./install.sh
+# The DNIe needs pcscd and the reader driver; the signing confirmation needs zenity or kdialog.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 dest="${XDG_DATA_HOME:-$HOME/.local/share}/stella-sign/bin"
@@ -13,11 +13,11 @@ install -m 644 "$here/agent.toml" "$dest/agent.toml"
 cat >"$autostart/stella-sign-agent.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=Agente de firma digital UNSCH
+Name=UNSCH digital signature agent
 Exec="$dest/stella-sign-agent" serve
 NoDisplay=true
 X-GNOME-Autostart-enabled=true
 DESKTOP
 nohup "$dest/stella-sign-agent" serve >/dev/null 2>&1 &
-echo "Agente instalado en $dest y en ejecución (se inicia con la sesión)."
-echo "Desinstalar: curl -fsSL https://agent.stella.org.pe/uninstall.sh | sh"
+echo "Agent installed in $dest and running (it starts at every login)."
+echo "Uninstall: curl -fsSL https://agent.stella.org.pe/uninstall.sh | sh"
