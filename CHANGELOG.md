@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-01
+
+DNIe 3.0 en macOS y Linux. Incluye lo de la 0.3.2, que no llegó a publicarse.
+
 ### Agregado
 
 - **DNIe 3.0 en macOS y Linux**: el agente lista su certificado de firma y firma con él por
@@ -155,6 +159,7 @@ Primera versión del firmador digital PAdES de la UNSCH.
 - Documentación: README, guía de integración (`docs/integration.md`), contrato OpenAPI y
   cliente JavaScript (`clients/js/stella-sign.js`).
 
+[0.4.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.4.0
 [0.3.2]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.3.2
 [0.3.1]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.3.1
 [0.3.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.3.0
