@@ -151,3 +151,27 @@ async fn any_id_returns_the_card_certificate() {
     let (store, _) = sim_store(false, false, true);
     assert_eq!(store.find("NOPE").await.unwrap().unwrap().0, fir_der());
 }
+
+/// A DNIe 3.0 (the ATR of a real card): reported as unsupported, not hidden like a missing reader.
+struct V3Card;
+impl CardTransport for V3Card {
+    fn atr(&self) -> Vec<u8> {
+        vec![
+            0x3b, 0xdf, 0x96, 0x00, 0x81, 0x31, 0xfe, 0x45, 0x80, 0x73, 0x84, 0x21, 0xe0, 0x55,
+            0x69, 0x78, 0x54, 0x00, 0x01, 0x83, 0x0f, 0x90, 0x00, 0xf9,
+        ]
+    }
+    fn transmit(&mut self, _apdu: &[u8]) -> Result<(Vec<u8>, u16)> {
+        panic!("un DNIe 3.0 no recibe APDUs");
+    }
+}
+
+#[tokio::test]
+async fn v3_is_reported_as_unsupported_card() {
+    let opener = Arc::new(|| -> Result<Box<dyn CardTransport + Send>> { Ok(Box::new(V3Card)) });
+    let store = DnieStore::with_opener(opener, Arc::new(FixedClock));
+    match store.list("").await {
+        Err(DomainError::UnsupportedCard(msg)) => assert!(msg.contains("DNIe 3.0"), "{msg}"),
+        other => panic!("se esperaba UnsupportedCard: {other:?}"),
+    }
+}

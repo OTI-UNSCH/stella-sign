@@ -8,6 +8,13 @@ use sign_domain::{DomainError, Result};
 use sign_x509::{ParsedCert, models, tsl};
 use tracing::info;
 
+/// What `list` found: the certificates, and why a card that is present cannot be used (for the user).
+#[derive(Debug, Default)]
+pub struct CertificateList {
+    pub certificates: Vec<CertificateInfo>,
+    pub notices: Vec<String>,
+}
+
 #[derive(Clone)]
 pub struct CertificateUseCases {
     /// In listing order (macOS: DNIe, then Keychain).
@@ -20,12 +27,17 @@ impl CertificateUseCases {
         Self { stores, trust }
     }
 
-    /// Certificates from all stores; a failing `best_effort` store (e.g. no reader) is skipped, others propagate.
-    pub async fn list(&self, can: &str) -> Result<Vec<CertificateInfo>> {
-        let mut out = Vec::new();
+    /// Certificates from all stores; a failing `best_effort` store (e.g. no reader) is skipped,
+    /// others propagate. A card that is present but unsupported becomes a notice for the user.
+    pub async fn list(&self, can: &str) -> Result<CertificateList> {
+        let mut out = CertificateList::default();
         for store in &self.stores {
             match store.list(can).await {
-                Ok(certs) => out.extend(certs),
+                Ok(certs) => out.certificates.extend(certs),
+                Err(DomainError::UnsupportedCard(msg)) if store.best_effort() => {
+                    info!("{}: {msg}", store.name());
+                    out.notices.push(msg);
+                }
                 Err(e) if store.best_effort() => info!(
                     "{} no disponible ({e}); se continúa con otras fuentes",
                     store.name()
@@ -33,7 +45,7 @@ impl CertificateUseCases {
                 Err(e) => return Err(e),
             }
         }
-        info!("Encontrados {} certificados", out.len());
+        info!("Encontrados {} certificados", out.certificates.len());
         Ok(out)
     }
 

@@ -8,10 +8,11 @@ use sign_application::{
     ValidationUseCases, WatermarkConfig, WatermarkLayer,
 };
 use sign_domain::model::{
-    ApiClient, AuditEntry, Caller, CertificateDer, SignApproval, TrustedIssuers,
+    ApiClient, AuditEntry, Caller, CertificateDer, CertificateInfo, SignApproval, TrustedIssuers,
 };
 use sign_domain::ports::{
-    AuditLog, BoxFuture, Clock, SignConfirmer, Timestamper, TimestamperFactory, TrustList,
+    AuditLog, BoxFuture, CertificateStore, Clock, SignConfirmer, Signer, Timestamper,
+    TimestamperFactory, TrustList,
 };
 use sign_domain::{DomainError, Result};
 use sign_pades::PdfDocument;
@@ -484,4 +485,46 @@ async fn horizontal_page_two_automatic_signers() {
     let sigs = validation().validate(&second.bytes).await.unwrap();
     assert!(sigs.len() == 2 && sigs.iter().all(|s| s.check.valid()));
     save("horizontal-two-signers.pdf", &second.bytes);
+}
+
+/// A best-effort source (like the DNIe) that always fails with `error`.
+struct FailingStore(DomainError);
+impl CertificateStore for FailingStore {
+    fn name(&self) -> &'static str {
+        "DNIe"
+    }
+    fn best_effort(&self) -> bool {
+        true
+    }
+    fn list<'a>(&'a self, _can: &'a str) -> BoxFuture<'a, Result<Vec<CertificateInfo>>> {
+        Box::pin(async move { Err(self.0.clone()) })
+    }
+    fn find<'a>(&'a self, _id: &'a str) -> BoxFuture<'a, Result<Option<CertificateDer>>> {
+        Box::pin(async { Ok(None) })
+    }
+    fn signer<'a>(
+        &'a self,
+        _id: &'a str,
+        _pin: &'a str,
+    ) -> BoxFuture<'a, Result<Option<Box<dyn Signer>>>> {
+        Box::pin(async { Ok(None) })
+    }
+}
+
+#[tokio::test]
+async fn unsupported_card_becomes_a_notice_and_missing_reader_stays_silent() {
+    let uc = CertificateUseCases::new(
+        vec![
+            Arc::new(FailingStore(DomainError::unsupported_card(
+                "DNIe 3.0 no soportado",
+            ))),
+            Arc::new(FailingStore(DomainError::unavailable(
+                "No se detectó ningún lector",
+            ))),
+        ],
+        Arc::new(NoTsl),
+    );
+    let list = uc.list("").await.unwrap();
+    assert!(list.certificates.is_empty());
+    assert_eq!(list.notices, vec!["DNIe 3.0 no soportado".to_string()]);
 }

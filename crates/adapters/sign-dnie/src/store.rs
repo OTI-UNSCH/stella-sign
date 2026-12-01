@@ -40,7 +40,7 @@ impl DnieStore {
         match version {
             DnieVersion::V1 => info!("DNIe V1 detectado."),
             DnieVersion::V2 => info!("DNIe V2 detectado."),
-            DnieVersion::V3 => warn!("DNIe V3 detectado. No soportado."),
+            DnieVersion::V3 => warn!("DNIe V3 detectado: no soportado fuera de Windows"),
             DnieVersion::Unknown => {}
         }
         let raw = apdu::read_certificate(card.as_mut(), version)?;

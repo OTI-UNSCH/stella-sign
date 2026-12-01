@@ -18,6 +18,10 @@ pub enum DomainError {
     InvalidPin(String),
     #[error("{0}")]
     UnsupportedDocument(String),
+    /// A card is in the reader but cannot be used here (e.g. DNIe 3.0 outside Windows): the user
+    /// must be told, unlike a missing reader or card.
+    #[error("{0}")]
+    UnsupportedCard(String),
     /// Network, external service or local software (LibreOffice, Word) unavailable.
     #[error("{0}")]
     Unavailable(String),
@@ -43,6 +47,9 @@ impl DomainError {
     }
     pub fn unavailable(msg: impl Into<String>) -> Self {
         Self::Unavailable(msg.into())
+    }
+    pub fn unsupported_card(msg: impl Into<String>) -> Self {
+        Self::UnsupportedCard(msg.into())
     }
     pub fn internal(msg: impl Into<String>) -> Self {
         Self::Internal(msg.into())

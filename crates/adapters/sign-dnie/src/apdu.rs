@@ -35,6 +35,11 @@ const AID_GENERIC: &[u8] = &[
     0xe8, 0x28, 0xbd, 0x08, 0x0f, 0xd2, 0x50, 0x47, 0x65, 0x6e, 0x65, 0x72, 0x69, 0x63,
 ];
 
+/// Shown to the user (`/v1/certificates` notice): the card was found but cannot be used here.
+pub const DNIE_V3_UNSUPPORTED: &str = "Se detectó un DNIe 3.0, que este agente todavía no puede usar \
+     en macOS ni Linux. Firme en Windows con el controlador de RENIEC, o con un certificado \
+     digital instalado en el equipo.";
+
 pub fn detect_version(atr: &[u8]) -> DnieVersion {
     match atr {
         a if a == ATR_V1 => DnieVersion::V1,
@@ -137,9 +142,7 @@ pub fn read_certificate(card: &mut dyn CardTransport, version: DnieVersion) -> R
             )?;
             read_records(card)
         }
-        DnieVersion::V3 => Err(DomainError::unavailable(
-            "DNIe V3 requiere controladores RENIEC. Use Windows o DNIe V2",
-        )),
+        DnieVersion::V3 => Err(DomainError::unsupported_card(DNIE_V3_UNSUPPORTED)),
         DnieVersion::Unknown => Err(DomainError::unavailable(
             "Tarjeta no reconocida como DNIe peruano",
         )),
