@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+### Cambiado
+
+- Los PR `release-*` y `chore/back-merge-*` ya no construyen los instaladores (se construyeron en
+  sus PR a `develop` y el tag los vuelve a construir): el PR de la 0.4.0 esperó por la compilación
+  de macOS sin necesidad.
+
 ## [0.4.0] - 2026-12-01
 
 DNIe 3.0 en macOS y Linux. Incluye lo de la 0.3.2, que no llegó a publicarse.
