@@ -16,10 +16,13 @@ on every signature. How a page uses it: [`integration.md`](integration.md#exampl
 The DNIe needs a smart card reader. The person types the PIN on the page; the agent does not
 store it.
 
-**DNIe 3.0** (the current card, ATR `3BDF9600…`) works only on **Windows** with the RENIEC
-driver, through the Windows store. On macOS and Linux the agent recognizes it but cannot use it
-yet: `GET /v1/certificates` leaves it out and adds an `X-Certificate-Notice` header with a message
-for the user (`certs.notices` in the JS client). DNIe 1 and 2 work on every system.
+**DNIe 3.0** (the current card, ATR `3BDF9600…`): on **Windows** it goes through the RENIEC
+driver and the Windows store. On macOS and Linux the agent talks to it over PC/SC with the
+commands in RENIEC's APDU manual (IAS applet, signing key `0x82`, RSA PKCS#1 v1.5 with SHA-256).
+If a card refuses them without a secure channel (PACE with the CAN printed on the card, which the
+agent does not open yet), `GET /v1/certificates` leaves it out and adds an
+`X-Certificate-Notice` header with a message for the user (`certs.notices` in the JS client).
+DNIe 1 and 2 work on every system.
 
 ## Downloads
 
@@ -389,7 +392,7 @@ The installers end up in `dist/`.
 | The page says the agent is not installed    | Check `http://127.0.0.1:8790/health`. If it does not answer, start it (log out and in, or reinstall). Chrome and Edge ask for **local network access** the first time: allow it |
 | `status()` returns `origin_not_allowed`     | The site is not in `allowed_origins` (outside `*.unsch.edu.pe`, `http://` or with a port): add it to `AGENT_ALLOWED_ORIGINS` (or to that PC's `agent.local.toml`)               |
 | The DNIe does not show up on Windows        | The RENIEC DNIe driver or the reader is missing; the certificate must appear in `certmgr.msc → Personal`                                                                        |
-| The DNIe does not show up on macOS or Linux | Reader disconnected, on Linux `pcscd` stopped (`systemctl status pcscd`), or it is a DNIe 3.0 (see `certs.notices`): use Windows                                                |
+| The DNIe does not show up on macOS or Linux | Reader disconnected, on Linux `pcscd` stopped (`systemctl status pcscd`), or a DNIe 3.0 that wants a secure channel (see `certs.notices`): use Windows                         |
 | "no se pudo escuchar en 127.0.0.1:8790"     | Another agent is already running (or a program is using that port)                                                                                                              |
 | No confirmation dialog on Linux             | Install `zenity` or `kdialog`                                                                                                                                                   |
 | `install.sh` / `install.ps1` return 404     | They are uploaded with the next release tag; until then use the download page                                                                                                   |

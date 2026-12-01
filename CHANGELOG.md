@@ -5,6 +5,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+### Agregado
+
+- **DNIe 3.0 en macOS y Linux**: el agente lista su certificado de firma y firma con él por
+  PC/SC, con los comandos del manual de APDUs de RENIEC (applet IAS, PIN de 12 bytes, llave
+  `0x82`, RSA PKCS#1 v1.5 con SHA-256). Si una tarjeta exige canal seguro (PACE con el CAN), el
+  agente sigue avisando con `X-Certificate-Notice` / `unsupported_card`.
+
 ## [0.3.2] - 2026-12-01
 
 Aviso claro cuando se usa un DNIe 3.0 en macOS o Linux.

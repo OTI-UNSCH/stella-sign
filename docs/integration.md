@@ -190,7 +190,7 @@ Always `application/problem+json` (RFC 9457):
 | `forbidden`                   | 403  | Certificate not allowed, origin not authorized, user declined, certificate expired |
 | `not_found`                   | 404  | Certificate does not exist (DNIe removed?)                                         |
 | `unsupported_document`        | 422  | Not a PDF, encrypted or damaged                                                    |
-| `unsupported_card`            | 422  | The card in the reader cannot be used here (DNIe 3.0 on macOS or Linux)            |
+| `unsupported_card`            | 422  | The card in the reader cannot be used here (a DNIe 3.0 that needs PACE)            |
 | `unavailable`                 | 503  | TSA/OCSP down: retry later                                                         |
 | `batch_failed`                | 422  | Batch in which no document could be signed                                         |
 | `internal`                    | 500  | Report it with the `trace_id`                                                      |
@@ -312,7 +312,7 @@ with the certificate installed on their computer, and the signed PDF goes back t
 
   // DNIe and certificates on the computer; with a DNIe you can filter by DNI: agent.certificates(dni)
   const certs = await agent.certificates();
-  // A card in the reader that this agent cannot use (a DNIe 3.0 on macOS or Linux): tell the user
+  // A card in the reader that this agent cannot use (e.g. a DNIe 3.0 that needs PACE): tell the user
   // instead of showing an empty list. Usually empty.
   for (const notice of certs.notices) showWarning(notice);
   const cert = await chooseCertificate(certs); // id, common_name, dni, issuer, not_after, is_valid, source
