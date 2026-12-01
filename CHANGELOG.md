@@ -10,6 +10,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - CI más rápida al publicar: los PR `release-*` y `chore/back-merge-*` se comprueban solo en
   Linux (unos 2 minutos), un push nuevo cancela la ejecución anterior del PR y ya no se repite
   la CI al hacer push a `main`. Cada job tiene un límite de 30 minutos.
+- macOS se construye y prueba en runners Intel (`macos-15-intel`): los arm64 se quedaron sin
+  capacidad y GitHub canceló la compilación de la 0.3.2, que por eso no llegó a publicarse. El
+  instalador sigue siendo universal.
 
 ## [0.3.2] - 2026-12-01
 
