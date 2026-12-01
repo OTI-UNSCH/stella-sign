@@ -1,8 +1,20 @@
+# Runs `make check` on every pull request. main and develop only receive merged PRs, so a push
+# there is not checked again. A new push to a PR cancels its run in progress.
+#
+# Release (release-*) and back-merge (chore/back-merge-*) PRs only bump the version or carry
+# commits already checked on develop: they run on Linux alone, which takes about 2 minutes
+# instead of waiting for a free macOS runner.
+#
+# macOS runs on Intel runners (macos-15-intel): the arm64 pool (macos-latest) had jobs waiting
+# without a runner until GitHub cancelled them ("capacity constraints"). The agent is a
+# universal binary, so the runner's architecture does not matter.
 name: CI
 on:
-  push:
-    branches: [main]
   pull_request:
+
+concurrency:
+  group: ci-${{ github.head_ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -10,8 +22,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON((startsWith(github.head_ref, 'release-') || startsWith(github.head_ref, 'chore/back-merge-')) && '["ubuntu-latest"]' || '["ubuntu-latest", "macos-15-intel", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

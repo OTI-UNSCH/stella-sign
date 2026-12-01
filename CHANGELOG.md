@@ -5,6 +5,26 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-01
+
+DNIe 3.0 en macOS y Linux. Incluye lo de la 0.3.2, que no llegó a publicarse.
+
+### Agregado
+
+- **DNIe 3.0 en macOS y Linux**: el agente lista su certificado de firma y firma con él por
+  PC/SC, con los comandos del manual de APDUs de RENIEC (applet IAS, PIN de 12 bytes, llave
+  `0x82`, RSA PKCS#1 v1.5 con SHA-256). Si una tarjeta exige canal seguro (PACE con el CAN), el
+  agente sigue avisando con `X-Certificate-Notice` / `unsupported_card`.
+
+### Cambiado
+
+- CI más rápida al publicar: los PR `release-*` y `chore/back-merge-*` se comprueban solo en
+  Linux (unos 2 minutos), un push nuevo cancela la ejecución anterior del PR y ya no se repite
+  la CI al hacer push a `main`. Cada job tiene un límite de 30 minutos.
+- macOS se construye y prueba en runners Intel (`macos-15-intel`): los arm64 se quedaron sin
+  capacidad y GitHub canceló la compilación de la 0.3.2, que por eso no llegó a publicarse. El
+  instalador sigue siendo universal.
+
 ## [0.3.2] - 2026-12-01
 
 Aviso claro cuando se usa un DNIe 3.0 en macOS o Linux.
@@ -139,6 +159,7 @@ Primera versión del firmador digital PAdES de la UNSCH.
 - Documentación: README, guía de integración (`docs/integration.md`), contrato OpenAPI y
   cliente JavaScript (`clients/js/stella-sign.js`).
 
+[0.4.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.4.0
 [0.3.2]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.3.2
 [0.3.1]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.3.1
 [0.3.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.3.0
