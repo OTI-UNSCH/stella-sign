@@ -89,6 +89,11 @@ impl From<DomainError> for ApiError {
                 "unsupported_document",
                 "Documento no soportado",
             ),
+            DomainError::UnsupportedCard(_) => (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "unsupported_card",
+                "Tarjeta no soportada",
+            ),
             DomainError::Unavailable(_) => (
                 StatusCode::SERVICE_UNAVAILABLE,
                 "unavailable",

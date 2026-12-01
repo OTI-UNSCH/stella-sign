@@ -51,14 +51,25 @@ pub struct CertificatesQuery {
     can: String,
 }
 
+/// One `X-Certificate-Notice` header per card that is present but unusable (DNIe 3.0 on macOS),
+/// so the page can tell the user instead of showing an empty list. The body stays an array.
+pub const CERTIFICATE_NOTICE: &str = "x-certificate-notice";
+
 #[instrument(skip_all)]
 pub async fn certificates(
     State(state): State<AppState>,
     Authenticated(caller): Authenticated,
     Query(q): Query<CertificatesQuery>,
-) -> Result<Json<Vec<CertificateDto>>, ApiError> {
-    let certs = state.certificates.list(&q.can).await?;
-    let visible = certs
+) -> Result<(HeaderMap, Json<Vec<CertificateDto>>), ApiError> {
+    let list = state.certificates.list(&q.can).await?;
+    let mut headers = HeaderMap::new();
+    for notice in &list.notices {
+        if let Ok(v) = HeaderValue::from_str(&percent_encode(notice)) {
+            headers.append(CERTIFICATE_NOTICE, v);
+        }
+    }
+    let visible = list
+        .certificates
         .into_iter()
         .filter(|c| match &caller {
             Caller::ApiClient(client) => client.may_use(&c.id),
@@ -66,7 +77,20 @@ pub async fn certificates(
         })
         .map(CertificateDto::from)
         .collect();
-    Ok(Json(visible))
+    Ok((headers, Json(visible)))
+}
+
+/// Like JavaScript's `encodeURIComponent` (headers are ASCII; `decodeURIComponent` reverses it).
+fn percent_encode(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || b"-_.!~*'()".contains(&b) {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
 }
 
 /// Parts of a multipart upload.
@@ -413,6 +437,15 @@ pub async fn sign_batch(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn percent_encode_matches_encode_uri_component() {
+        // encodeURIComponent("Se detectó un DNIe 3.0, ok") in a browser:
+        assert_eq!(
+            super::percent_encode("Se detectó un DNIe 3.0, ok"),
+            "Se%20detect%C3%B3%20un%20DNIe%203.0%2C%20ok"
+        );
+    }
+
     use super::*;
 
     #[test]

@@ -88,10 +88,18 @@ export class StellaSign {
     return (await this.#fetch("/v1/info")).json();
   }
 
-  /** @param {string} [can] DNI or CAN to pick the DNIe (agent). */
+  /**
+   * Certificates the caller may use. The array also has `notices`: messages for the user about a
+   * card that is in the reader but cannot be used (e.g. a DNIe 3.0 on macOS); usually empty.
+   * @param {string} [can] DNI or CAN to pick the DNIe (agent).
+   */
   async certificates(can = "") {
     const q = can ? `?can=${encodeURIComponent(can)}` : "";
-    return (await this.#fetch(`/v1/certificates${q}`)).json();
+    const res = await this.#fetch(`/v1/certificates${q}`);
+    const certs = await res.json();
+    const raw = res.headers.get("X-Certificate-Notice");
+    certs.notices = raw ? raw.split(",").map((n) => decodeURIComponent(n.trim())) : [];
+    return certs;
   }
 
   /**

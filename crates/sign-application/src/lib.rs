@@ -8,7 +8,7 @@ pub mod certificates;
 pub mod signing;
 pub mod validation;
 
-pub use certificates::CertificateUseCases;
+pub use certificates::{CertificateList, CertificateUseCases};
 pub use sign_pades::watermark::Layer as WatermarkLayer;
 pub use sign_stamp::{Font, FontCatalog, FontFamily};
 pub use signing::{
