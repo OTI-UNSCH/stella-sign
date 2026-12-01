@@ -37,8 +37,10 @@ jobs:
           - name: windows
             os: windows-latest
             target: package/windows
+          # Intel runner: the arm64 pool had no capacity (v0.3.2 was cancelled waiting for one).
+          # The package is universal (lipo of aarch64 + x86_64), so either works.
           - name: macos
-            os: macos-latest
+            os: macos-15-intel
             target: package/macos
           # The oldest supported runner: the binary needs the build machine's glibc or newer.
           - name: linux
@@ -84,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-22.04]
+        os: [windows-latest, macos-15-intel, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env:

@@ -314,7 +314,9 @@ PR (_Actions → run → Artifacts_).
 2. Branch `release-X.Y.Z` from `develop`: version in `Cargo.toml` (and `cargo check` to update
    `Cargo.lock`), `docs/openapi.yaml` and a new section in `CHANGELOG.md`. PR to `main` titled
    `release: X.Y.Z`.
-3. When the CI is green, merge it, then tag `main`:
+3. When the CI is green, merge it, then tag `main`. On a `release-*` PR the CI runs on Linux
+   only (about 2 minutes): the code was already checked on the three systems in the PRs to
+   `develop`, and macOS runners can wait in the queue for a long time.
 
    ```bash
    git switch main && git pull
@@ -322,7 +324,8 @@ PR (_Actions → run → Artifacts_).
    ```
 
    The tag must match the version in `Cargo.toml`, otherwise the CI fails.
-4. Back-merge: PR from `main` to `develop` (`chore: back-merge main (vX.Y.Z) into develop`).
+4. Back-merge: PR `chore/back-merge-X.Y.Z` from `main` to `develop`. It does not need to wait
+   for the tag's build; its CI also runs on Linux only.
 
 The tag's CI takes about 15 minutes (the Windows build is the slowest). It:
 
