@@ -61,6 +61,12 @@ paths:
       responses:
         "200":
           description: OK
+          headers:
+            X-Certificate-Notice:
+              description: >
+                Una por cada tarjeta presente que no se puede usar (p. ej. DNIe 3.0 en macOS o
+                Linux): mensaje para el usuario, codificado como encodeURIComponent.
+              schema: { type: string }
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/Certificate" } }

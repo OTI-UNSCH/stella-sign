@@ -88,7 +88,7 @@ crates/
     ├── sign-pkcs12/            salida: .pfx en memoria y perfiles de certificados del servidor
     ├── sign-net/               salida: TSA, OCSP/CRL/AIA, TSL
     ├── sign-os/                salida: reloj, diálogo de confirmación nativo, auditoría JSONL
-    ├── sign-dnie/              salida: DNIe por PC/SC (v1/v2 y v3 con CAN)
+    ├── sign-dnie/              salida: DNIe 1 y 2 por PC/SC (el 3.0 se detecta y se avisa; en Windows va por el almacén)
     ├── sign-certstore-macos/   salida: Keychain
     └── sign-certstore-windows/ salida: almacén MY (CNG/CAPI)
 services/

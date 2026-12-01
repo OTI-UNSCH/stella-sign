@@ -93,6 +93,7 @@ fn cors(opts: &HttpOptions) -> Option<CorsLayer> {
                 HeaderName::from_static("x-watermarked"),
                 HeaderName::from_static("x-batch-signed"),
                 HeaderName::from_static("x-batch-failed"),
+                HeaderName::from_static(handlers::CERTIFICATE_NOTICE),
                 HeaderName::from_static("x-trace-id"),
                 HeaderName::from_static("x-request-id"),
             ])
