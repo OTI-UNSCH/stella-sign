@@ -90,7 +90,7 @@ export class StellaSign {
 
   /**
    * Certificates the caller may use. The array also has `notices`: messages for the user about a
-   * card that is in the reader but cannot be used (e.g. a DNIe 3.0 on macOS); usually empty.
+   * card that is in the reader but cannot be used (e.g. a DNIe 3.0 that needs PACE); usually empty.
    * @param {string} [can] DNI or CAN to pick the DNIe (agent).
    */
   async certificates(can = "") {

@@ -6,7 +6,7 @@ use sign_domain::model::{CertificateDer, CertificateInfo, DigestAlgorithm};
 use sign_domain::ports::{BoxFuture, Clock, Signer};
 use sign_domain::{DomainError, Result};
 use sign_x509::{ParsedCert, models};
-use tracing::{info, warn};
+use tracing::info;
 
 use crate::apdu::{self, CardTransport, DnieVersion};
 use crate::pcsc_card::PcscCard;
@@ -40,7 +40,7 @@ impl DnieStore {
         match version {
             DnieVersion::V1 => info!("DNIe V1 detectado."),
             DnieVersion::V2 => info!("DNIe V2 detectado."),
-            DnieVersion::V3 => warn!("DNIe V3 detectado: no soportado fuera de Windows"),
+            DnieVersion::V3 => info!("DNIe V3 detectado."),
             DnieVersion::Unknown => {}
         }
         let raw = apdu::read_certificate(card.as_mut(), version)?;
@@ -75,10 +75,10 @@ impl sign_domain::ports::CertificateStore for DnieStore {
             info!("Iniciando detección de hardware DNIe...");
             let now = self.clock.now_unix();
             let (version, cert) = self.blocking(|open| Self::read(&open)).await?;
-            let source = if version == DnieVersion::V1 {
-                "dnie-v1-native"
-            } else {
-                "dnie-v2-native"
+            let source = match version {
+                DnieVersion::V1 => "dnie-v1-native",
+                DnieVersion::V3 => "dnie-v3-native",
+                _ => "dnie-v2-native",
             };
             // 1.x doesn't filter the DNIe by CAN.
             Ok(vec![models::dnie(&cert, source, now)])
