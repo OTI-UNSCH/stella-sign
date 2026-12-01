@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+### Cambiado
+
+- CI más rápida al publicar: los PR `release-*` y `chore/back-merge-*` se comprueban solo en
+  Linux (unos 2 minutos), un push nuevo cancela la ejecución anterior del PR y ya no se repite
+  la CI al hacer push a `main`. Cada job tiene un límite de 30 minutos.
+
 ## [0.3.2] - 2026-12-01
 
 Aviso claro cuando se usa un DNIe 3.0 en macOS o Linux.
