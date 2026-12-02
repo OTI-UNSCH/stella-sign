@@ -6,10 +6,18 @@
 # Downloads the installer listed in latest.json, checks its SHA-256 and installs it. A file
 # downloaded by curl carries no quarantine flag, so macOS does not show the Gatekeeper warning.
 # STELLA_AGENT_URL overrides the download domain; NO_COLOR turns colors off.
+# STELLA_CHANNEL=beta installs the newest version including pre-releases (-alpha, -beta, -rc):
+#
+#   curl -fsSL https://agent.stella.org.pe/install.sh | STELLA_CHANNEL=beta sh
 set -eu
 
 base="${STELLA_AGENT_URL:-https://agent.stella.org.pe}"
 base="${base%/}"
+case "${STELLA_CHANNEL:-stable}" in
+  stable) manifest=latest.json channel= ;;
+  beta) manifest=latest-beta.json channel=" (beta channel)" ;;
+  *) printf 'error: STELLA_CHANNEL must be stable or beta, not %s\n' "$STELLA_CHANNEL" >&2; exit 1 ;;
+esac
 
 # Colors and the progress bar only on a terminal.
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; then
@@ -47,18 +55,23 @@ pid=
 trap '[ -z "$pid" ] || kill "$pid" 2>/dev/null; rm -rf "$tmp"' EXIT
 trap 'exit 130' INT TERM
 
-latest=$(curl -fsSL "$base/stella-sign-agent/latest.json") || fail "could not read $base/stella-sign-agent/latest.json"
+latest=$(curl -fsSL "$base/stella-sign-agent/$manifest" 2>/dev/null) || {
+  # No beta channel published yet: the stable version is the newest.
+  [ "$manifest" = latest-beta.json ] || fail "could not read $base/stella-sign-agent/$manifest"
+  manifest=latest.json
+  latest=$(curl -fsSL "$base/stella-sign-agent/$manifest") || fail "could not read $base/stella-sign-agent/$manifest"
+}
 # latest.json has one line per installer: "macos": {"file": "…", "url": "…", "sha256": "…"}
-entry=$(printf '%s\n' "$latest" | grep "\"$os\":") || fail "latest.json has no installer for $os"
+entry=$(printf '%s\n' "$latest" | grep "\"$os\":") || fail "$manifest has no installer for $os"
 field() { printf '%s\n' "$entry" | sed -n "s/.*\"$1\": *\"\([^\"]*\)\".*/\1/p"; }
 version=$(printf '%s\n' "$latest" | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p')
 file=$(field file)
 url=$(field url)
 expected=$(field sha256)
-[ -n "$file" ] && [ -n "$url" ] && [ -n "$expected" ] || fail "latest.json is incomplete for $os"
-case "$file" in */* | .*) fail "invalid file name in latest.json: $file" ;; esac
+[ -n "$file" ] && [ -n "$url" ] && [ -n "$expected" ] || fail "$manifest is incomplete for $os"
+case "$file" in */* | .*) fail "invalid file name in $manifest: $file" ;; esac
 
-printf '\n  %sUNSCH digital signature agent%s %s%s%s for %s\n\n' "$b" "$r" "$cyan" "$version" "$r" "$label"
+printf '\n  %sUNSCH digital signature agent%s %s%s%s for %s%s\n\n' "$b" "$r" "$cyan" "$version" "$r" "$label" "$channel"
 
 # Progress bar: "  ██████████░░░░░░░░░░  52%  6.1 / 11.8 MB"
 # Braces in "${done}█": the macOS sh takes UTF-8 bytes after $name as part of the name.

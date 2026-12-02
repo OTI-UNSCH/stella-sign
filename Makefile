@@ -100,7 +100,7 @@ package/linux: package/config
 # En Windows (Git Bash) con Inno Setup 6 (ISCC en el PATH)
 package/windows: package/config
 	$(CARGO) build --release --locked -p stella-sign-agent
-	MSYS2_ARG_CONV_EXCL='*' ISCC /DAppVersion=$(VERSION) \
+	MSYS2_ARG_CONV_EXCL='*' ISCC /DAppVersion=$(VERSION) /DFileVersion=$(firstword $(subst -, ,$(VERSION))) \
 	  /DBinDir="$$(cygpath -w "$$PWD/target/release")" \
 	  /DConfigFile="$$(cygpath -w "$$PWD/$(DIST)/agent.toml")" \
 	  /DOutDir="$$(cygpath -w "$$PWD/$(DIST)")" \
