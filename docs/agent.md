@@ -303,10 +303,36 @@ downloaded by people with access to the repository; R2 is the public download.
 ### Every version
 
 **Version number.** [SemVer](https://semver.org/): new features → minor (`0.2.0` → `0.3.0`),
-fixes only → patch (`0.2.1`). Do not use pre-release tags (`-alpha`, `-beta`): every `v*` tag
-overwrites `latest/` and `latest.json`, which all download links point to, so a beta would
-reach every user. To try a build before releasing, use the installers the CI attaches to each
-PR (_Actions → run → Artifacts_).
+fixes only → patch (`0.2.1`). Before a version, pre-releases ([SemVer §9](https://semver.org/#spec-item-9))
+can be published for testers, in this order:
+
+```
+0.5.0-alpha.1 → 0.5.0-alpha.2 → 0.5.0-beta.1 → 0.5.0-rc.1 → 0.5.0
+```
+
+- `alpha`: incomplete, internal testing. `beta`: complete, wider testing. `rc`: release
+  candidate, becomes the version unless a bug shows up.
+- Only `-alpha.N`, `-beta.N` and `-rc.N` are accepted (the tag's CI fails on anything else).
+- A pre-release goes to the **beta channel** only: GitHub release marked _Pre-release_,
+  installers in `stella-sign-agent/vX.Y.Z-beta.N/` and `latest-beta.json`. It does not touch
+  `latest.json`, `latest/`, the download page or the root scripts, so regular users never get it.
+- A stable version updates both channels, so testers move on to it.
+- Testers install from the beta channel (the PIN, settings and uninstall are the same):
+
+  ```bash
+  curl -fsSL https://agent.stella.org.pe/install.sh | STELLA_CHANNEL=beta sh
+  ```
+
+  ```powershell
+  $env:STELLA_CHANNEL = 'beta'; irm https://agent.stella.org.pe/install.ps1 | iex
+  ```
+
+  While no pre-release has been published, the beta channel installs the stable version.
+- On Windows the file version is numbers only (`0.5.0`); the installer name and _Programs and
+  Features_ keep `0.5.0-beta.1`.
+
+The installers the CI attaches to each PR (_Actions → run → Artifacts_) are still the quickest
+way to try a branch yourself.
 
 **Steps** (repository branch flow, the same one used for 0.1.0 and 0.2.0):
 
@@ -327,6 +353,20 @@ PR (_Actions → run → Artifacts_).
 4. Back-merge: PR `chore/back-merge-X.Y.Z` from `main` to `develop`. It does not need to wait
    for the tag's build; its CI also runs on Linux only.
 
+**Pre-release** (no PR to `main`, no back-merge):
+
+1. Branch `release-X.Y.Z-beta.N` from `develop`: version `X.Y.Z-beta.N` in `Cargo.toml`,
+   `Cargo.lock`, `docs/openapi.yaml` and a `CHANGELOG.md` section. PR to `develop` titled
+   `release: X.Y.Z-beta.N` (Linux-only CI).
+2. Merge it and tag `develop`:
+
+   ```bash
+   git switch develop && git pull
+   git tag -a vX.Y.Z-beta.N -m "stella-sign X.Y.Z-beta.N" && git push origin vX.Y.Z-beta.N
+   ```
+
+The final `release-X.Y.Z` then sets the version to `X.Y.Z` as usual.
+
 The tag's CI takes about 15 minutes (the Windows build is the slowest). It:
 
 - builds the three installers;
@@ -340,6 +380,7 @@ uninstall.sh, uninstall.ps1                         one-line uninstallers (no-ca
 stella-sign-agent/vX.Y.Z/                           installers with the version in the name + SHA256SUMS.txt (immutable cache)
 stella-sign-agent/latest/                           installers without the version (no-cache)
 stella-sign-agent/latest.json                       version, URL and SHA-256 of each installer (no-cache)
+stella-sign-agent/latest-beta.json                  the same for the beta channel: newest version, pre-releases included
 ```
 
 In the _publish_ job log the line `faltan R2_ACCOUNT_ID, …` shows up as part of the script's

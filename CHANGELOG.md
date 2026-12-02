@@ -5,6 +5,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+### Agregado
+
+- **Pre-releases** (`X.Y.Z-alpha.N`, `-beta.N`, `-rc.N`, SemVer §9): el tag publica la release de
+  GitHub como _Pre-release_ y solo actualiza el canal beta (`latest-beta.json`); `latest.json`, la
+  página y los scripts no cambian. Las versiones estables actualizan los dos canales.
+- `STELLA_CHANNEL=beta` en `install.sh` / `install.ps1` instala desde el canal beta (si aún no
+  hay, instala la estable).
+- Windows: el instalador guarda la versión numérica (`VersionInfoVersion`) aparte de la completa.
+
 ### Cambiado
 
 - Los PR `release-*` y `chore/back-merge-*` ya no construyen los instaladores (se construyeron en
