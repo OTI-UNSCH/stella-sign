@@ -5,13 +5,44 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-04
+
+Firma más rápida, canal beta para probar versiones antes de publicarlas y un instalador de
+Windows que deja el agente listo antes de terminar.
+
+### Agregado
+
+- **Pre-releases** (`X.Y.Z-alpha.N`, `-beta.N`, `-rc.N`, SemVer §9): el tag publica la release de
+  GitHub como _Pre-release_ y solo actualiza el canal beta (`latest-beta.json`); `latest.json`, la
+  página y los scripts no cambian. Las versiones estables actualizan los dos canales.
+- `STELLA_CHANNEL=beta` en `install.sh` / `install.ps1` instala desde el canal beta (si aún no
+  hay, instala la estable).
+- Windows: el instalador guarda la versión numérica (`VersionInfoVersion`) aparte de la completa.
+
 ### Cambiado
 
+- **Firma más rápida** (medido con `cargo test --release -p sign-application --test perf -- --ignored`):
+  un PDF con marca de agua pasa de ~49 a ~6 ms, 12 sellos en un PDF de 12 páginas de ~395 a
+  ~114 ms y un lote de 20 documentos de ~1,15 s a ~0,33 s.
+  - Leer un PDF ya no es cuadrático en el número de revisiones: la comprobación de la tabla xref
+    solo decodifica la tabla y su trailer (antes, hasta 1 MB por cada revisión).
+  - Fuentes, logo y marca de agua se decodifican, reescalan y comprimen una sola vez y se
+    reutilizan entre firmas, documentos y solicitudes.
+  - El logo se incrusta una sola vez por documento (`/StellaImageId`, como ya se hacía con las
+    fuentes): varios sellos en un PDF ya no repiten la imagen y el archivo pesa menos.
+  - Un solo análisis del PDF por solicitud (antes, dos).
+- **LTV con menos consultas de red**: los sellos de un mismo documento reutilizan la cadena y la
+  revocación obtenidas para el primero, y los certificados de emisor (AIA) y las CRL descargados
+  se reutilizan durante 10 minutos. El OCSP se pide siempre de nuevo, para que sea posterior a
+  cada firma.
 - **Instalador de Windows**: inicia el agente y espera (hasta 30 s) a que responda en `/health`
   antes de terminar, así la página que lo pidió lo detecta en cuanto el usuario vuelve. El primer
   arranque de un `.exe` nuevo sin firmar puede tardar unos segundos mientras Defender lo analiza.
 - `install.ps1` comprueba `/health` cada medio segundo (hasta 20 s) y, si el agente no está
   abierto, lo inicia él mismo en vez de pedir cerrar sesión.
+- Los PR `release-*` y `chore/back-merge-*` ya no construyen los instaladores (se construyeron en
+  sus PR a `develop` y el tag los vuelve a construir): el PR de la 0.4.0 esperó por la compilación
+  de macOS sin necesidad.
 
 ## [0.4.0] - 2026-12-01
 
@@ -167,6 +198,7 @@ Primera versión del firmador digital PAdES de la UNSCH.
 - Documentación: README, guía de integración (`docs/integration.md`), contrato OpenAPI y
   cliente JavaScript (`clients/js/stella-sign.js`).
 
+[0.5.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.5.0
 [0.4.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.4.0
 [0.3.2]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.3.2
 [0.3.1]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.3.1

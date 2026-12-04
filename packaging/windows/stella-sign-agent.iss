@@ -1,6 +1,6 @@
 ; Instalador de Windows del agente de firma (Inno Setup 6.3+), por usuario y sin administrador.
 ;
-;   iscc /DAppVersion=0.2.0 /DBinDir=target\release /DConfigFile=dist\agent.toml /DOutDir=dist ^
+;   iscc /DAppVersion=0.2.0 /DFileVersion=0.2.0 /DBinDir=target\release /DConfigFile=dist\agent.toml /DOutDir=dist ^
 ;        packaging\windows\stella-sign-agent.iss
 ;
 ; Instala en %LOCALAPPDATA%\Programs\stella-sign, arranca el agente al iniciar sesión (HKCU\...\Run),
@@ -10,6 +10,11 @@
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
+#endif
+; Windows file versions are numbers only: 0.5.0-beta.1 is stored as 0.5.0 (the name and the
+; "Programs and Features" entry keep the full version).
+#ifndef FileVersion
+  #define FileVersion "0.0.0"
 #endif
 #ifndef BinDir
   #define BinDir "..\..\target\release"
@@ -29,6 +34,8 @@ AppId={{5B0E8C7A-3F2D-4C61-9B7E-2A9D6C1E4F80}
 AppName=Agente de firma digital UNSCH
 AppVersion={#AppVersion}
 AppVerName=Agente de firma digital UNSCH {#AppVersion}
+VersionInfoVersion={#FileVersion}
+VersionInfoProductTextVersion={#AppVersion}
 AppPublisher=Universidad Nacional de San Cristóbal de Huamanga
 DefaultDirName={localappdata}\Programs\stella-sign
 DisableDirPage=yes

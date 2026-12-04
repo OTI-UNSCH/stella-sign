@@ -30,6 +30,9 @@ env:
 jobs:
   build:
     name: ${{ matrix.name }}
+    # Release and back-merge PRs carry changes whose installers were already built in their PRs
+    # to develop; the tag builds them again.
+    if: ${{ !(startsWith(github.head_ref, 'release-') || startsWith(github.head_ref, 'chore/back-merge-')) }}
     strategy:
       fail-fast: false
       matrix:
@@ -81,16 +84,19 @@ jobs:
 
   # Runs the one-line installer and uninstaller on clean machines against the published version (R2_PUBLIC_URL).
   install-scripts:
-    name: install script (${{ matrix.os }})
-    if: github.event_name == 'pull_request'
+    name: install script (${{ matrix.os }}, ${{ matrix.channel }})
+    if: github.event_name == 'pull_request' && !(startsWith(github.head_ref, 'release-') || startsWith(github.head_ref, 'chore/back-merge-'))
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-15-intel, ubuntu-22.04]
+        # beta reads latest-beta.json (falls back to latest.json while there is none).
+        channel: [stable, beta]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env:
       STELLA_AGENT_URL: ${{ vars.R2_PUBLIC_URL || 'https://agent.stella.org.pe' }}
+      STELLA_CHANNEL: ${{ matrix.channel }}
     steps:
       - uses: actions/checkout@v4
       - name: PC/SC runtime
@@ -147,6 +153,12 @@ jobs:
           v=$(make -s version)
           [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error::el tag $GITHUB_REF_NAME no coincide con la versión $v de Cargo.toml"; exit 1; }
           echo "version=$v" >>"$GITHUB_OUTPUT"
+          # SemVer pre-release (0.5.0-beta.1, -alpha.N, -rc.N): beta channel only, see docs/agent.md.
+          case "$v" in
+            *-alpha.[0-9]* | *-beta.[0-9]* | *-rc.[0-9]*) echo "prerelease=true" >>"$GITHUB_OUTPUT" ;;
+            *-*) echo "::error::pre-release $v no válida: use -alpha.N, -beta.N o -rc.N"; exit 1 ;;
+            *) echo "prerelease=false" >>"$GITHUB_OUTPUT" ;;
+          esac
       - name: Checksums y latest.json
         env:
           V: ${{ steps.v.outputs.version }}
@@ -172,12 +184,16 @@ jobs:
       - name: Release de GitHub
         env:
           GH_TOKEN: ${{ github.token }}
+          PRE: ${{ steps.v.outputs.prerelease }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "stella-sign ${GITHUB_REF_NAME#v}" --notes "Ver CHANGELOG.md"
+          flags=(--verify-tag --title "stella-sign ${GITHUB_REF_NAME#v}" --notes "Ver CHANGELOG.md")
+          [ "$PRE" = true ] && flags+=(--prerelease --latest=false)
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" "${flags[@]}"
           gh release upload "$GITHUB_REF_NAME" dist/*.exe dist/*.pkg dist/*.tar.gz dist/SHA256SUMS.txt --clobber
       - name: Cloudflare R2
         env:
           V: ${{ steps.v.outputs.version }}
+          PRE: ${{ steps.v.outputs.prerelease }}
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: auto
@@ -197,6 +213,16 @@ jobs:
           for f in dist/*.exe dist/*.pkg dist/*.tar.gz dist/SHA256SUMS.txt; do
             s3 cp "$f" "$dest/v$V/$(basename "$f")" --cache-control "public, max-age=31536000, immutable"
           done
+          # Channels: latest-beta.json always gets the newest version (stable or pre-release), so
+          # beta testers move on to the final release; a pre-release stops here and touches
+          # nothing that stable users download.
+          beta() { s3 cp dist/latest.json "$dest/latest-beta.json" --cache-control "no-cache" --content-type application/json; }
+          if [ "$PRE" = true ]; then
+            beta
+            echo "pre-release $V: solo canal beta (latest-beta.json)"
+            exit 0
+          fi
+          beta
           latest() { s3 cp "$1" "$dest/latest/$2" --cache-control "no-cache"; }
           latest "dist/stella-sign-agent-$V-windows-x64-setup.exe" stella-sign-agent-windows-x64-setup.exe
           latest "dist/stella-sign-agent-$V-macos-universal.pkg" stella-sign-agent-macos-universal.pkg

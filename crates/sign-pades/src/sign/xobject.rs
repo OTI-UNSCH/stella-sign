@@ -1,7 +1,5 @@
 //! Form XObject for the signature appearance, with its fonts and images.
 
-use std::io::Write;
-
 use lopdf::{Dictionary, Object, ObjectId, Stream};
 
 use crate::appearance::{Appearance, EmbeddedFont, Image};
@@ -12,13 +10,15 @@ pub(crate) fn name(n: &str) -> Object {
     Object::Name(n.as_bytes().to_vec())
 }
 
-pub(crate) fn deflate(data: &[u8]) -> Vec<u8> {
-    let mut e = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
-    e.write_all(data).expect("compresión en memoria");
-    e.finish().expect("compresión en memoria")
-}
+/// Key in our image dictionaries that identifies the pixels (viewers ignore unknown keys).
+const IMAGE_ID_KEY: &[u8] = b"StellaImageId";
 
-pub(crate) fn image_object(rev: &mut Revision, img: &Image) -> ObjectId {
+/// Image XObject, reusing the one an earlier revision of the document already embedded.
+pub(crate) fn image_object(rev: &mut Revision, pdf: &PdfDocument, img: &Image) -> ObjectId {
+    let key = img.id();
+    if let Some(id) = existing_object(pdf, IMAGE_ID_KEY, &key) {
+        return id;
+    }
     let mut dict = Dictionary::new();
     dict.set("Type", name("XObject"));
     dict.set("Subtype", name("Image"));
@@ -37,22 +37,36 @@ pub(crate) fn image_object(rev: &mut Revision, img: &Image) -> ObjectId {
         sm.set("BitsPerComponent", Object::Integer(8));
         sm.set("Filter", name("FlateDecode"));
         let smask = rev.alloc();
-        rev.put(smask, &Object::Stream(Stream::new(sm, deflate(alpha))));
+        rev.put(
+            smask,
+            &Object::Stream(Stream::new(sm, alpha.deflated().to_vec())),
+        );
         dict.set("SMask", Object::Reference(smask));
     }
+    dict.set(
+        "StellaImageId",
+        Object::String(key.into_bytes(), lopdf::StringFormat::Literal),
+    );
     let id = rev.alloc();
-    rev.put(id, &Object::Stream(Stream::new(dict, deflate(&img.rgb))));
+    rev.put(
+        id,
+        &Object::Stream(Stream::new(dict, img.rgb.deflated().to_vec())),
+    );
     id
 }
 
 /// Key in our font dictionaries that identifies the embedded file (viewers ignore unknown keys).
 const FONT_ID_KEY: &[u8] = b"StellaFontId";
 
-/// A font this tool already embedded in an earlier revision of the document.
-fn existing_font(pdf: &PdfDocument, id: &str) -> Option<ObjectId> {
+/// An object this tool already embedded in an earlier revision of the document, by its id key.
+fn existing_object(pdf: &PdfDocument, key: &[u8], id: &str) -> Option<ObjectId> {
     pdf.doc.objects.iter().find_map(|(oid, obj)| {
-        let d = obj.as_dict().ok()?;
-        let v = d.get(FONT_ID_KEY).ok()?.as_str().ok()?;
+        let d = match obj {
+            Object::Dictionary(d) => d,
+            Object::Stream(s) => &s.dict,
+            _ => return None,
+        };
+        let v = d.get(key).ok()?.as_str().ok()?;
         (v == id.as_bytes()).then_some(*oid)
     })
 }
@@ -62,7 +76,7 @@ fn real(v: f64) -> Object {
 }
 
 fn embedded_font_object(rev: &mut Revision, pdf: &PdfDocument, f: &EmbeddedFont) -> ObjectId {
-    if let Some(id) = existing_font(pdf, &f.id) {
+    if let Some(id) = existing_object(pdf, FONT_ID_KEY, &f.id) {
         return id;
     }
     let mut file = Dictionary::new();
@@ -71,7 +85,7 @@ fn embedded_font_object(rev: &mut Revision, pdf: &PdfDocument, f: &EmbeddedFont)
     let file_id = rev.alloc();
     rev.put(
         file_id,
-        &Object::Stream(Stream::new(file, deflate(&f.data))),
+        &Object::Stream(Stream::new(file, f.data.deflated().to_vec())),
     );
 
     let mut desc = Dictionary::new();
@@ -142,7 +156,7 @@ pub(super) fn appearance_object(
     }
     let mut xobjects = Dictionary::new();
     for (res, img) in &ap.images {
-        let id = image_object(rev, img);
+        let id = image_object(rev, pdf, img);
         xobjects.set(res.as_str(), Object::Reference(id));
     }
     let mut resources = Dictionary::new();

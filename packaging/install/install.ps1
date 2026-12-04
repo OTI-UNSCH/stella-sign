@@ -4,7 +4,10 @@
 #
 # Downloads the installer listed in latest.json, checks its SHA-256 and runs it silently. A file
 # downloaded this way carries no "downloaded from the internet" mark, so SmartScreen does not
-# block it. $env:STELLA_AGENT_URL overrides the download domain.
+# block it. $env:STELLA_AGENT_URL overrides the download domain. $env:STELLA_CHANNEL = 'beta'
+# installs the newest version including pre-releases (-alpha, -beta, -rc):
+#
+#   $env:STELLA_CHANNEL = 'beta'; irm https://agent.stella.org.pe/install.ps1 | iex
 & {
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue'
@@ -47,16 +50,29 @@
   }
 
   $base = if ($env:STELLA_AGENT_URL) { $env:STELLA_AGENT_URL.TrimEnd('/') } else { 'https://agent.stella.org.pe' }
+  $channel = if ($env:STELLA_CHANNEL) { $env:STELLA_CHANNEL } else { 'stable' }
+  $manifest = switch ($channel) {
+    'stable' { 'latest.json' }
+    'beta' { 'latest-beta.json' }
+    default { throw "STELLA_CHANNEL must be stable or beta, not $channel." }
+  }
   if (-not [Environment]::Is64BitOperatingSystem) { throw 'The agent is only available for 64-bit Windows.' }
 
-  $latest = Invoke-RestMethod -UseBasicParsing "$base/stella-sign-agent/latest.json"
+  try { $latest = Invoke-RestMethod -UseBasicParsing "$base/stella-sign-agent/$manifest" }
+  catch {
+    # No beta channel published yet: the stable version is the newest.
+    if ($manifest -ne 'latest-beta.json') { throw }
+    $manifest = 'latest.json'
+    $latest = Invoke-RestMethod -UseBasicParsing "$base/stella-sign-agent/$manifest"
+  }
   $i = $latest.installers.windows
-  if (-not $i -or -not $i.url -or -not $i.sha256 -or $i.file -match '[\\/]') { throw 'latest.json has no valid installer for Windows.' }
+  if (-not $i -or -not $i.url -or -not $i.sha256 -or $i.file -match '[\\/]') { throw "$manifest has no valid installer for Windows." }
 
   Write-Host ''
   Write-Host '  UNSCH digital signature agent ' -ForegroundColor White -NoNewline
   Write-Host $latest.version -ForegroundColor Cyan -NoNewline
-  Write-Host ' for Windows'
+  Write-Host ' for Windows' -NoNewline
+  if ($channel -eq 'beta') { Write-Host ' (beta channel)' -ForegroundColor Yellow } else { Write-Host '' }
   Write-Host ''
 
   $dir = Join-Path ([IO.Path]::GetTempPath()) ("stella-sign-" + [guid]::NewGuid())

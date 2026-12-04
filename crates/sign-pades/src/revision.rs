@@ -85,7 +85,10 @@ pub fn write(pdf: &PdfDocument, rev: &Revision, id_seed: &[u8]) -> Written {
     if let Ok(info) = pdf.doc.trailer.get(b"Info") {
         trailer.set("Info", info.clone());
     }
-    let new_id = Sha256::digest([pdf.bytes.as_slice(), id_seed].concat())[..16].to_vec();
+    let mut id_hash = Sha256::new();
+    id_hash.update(&pdf.bytes);
+    id_hash.update(id_seed);
+    let new_id = id_hash.finalize()[..16].to_vec();
     let first_id = pdf
         .doc
         .trailer
