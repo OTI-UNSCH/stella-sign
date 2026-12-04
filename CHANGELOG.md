@@ -16,6 +16,20 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ### Cambiado
 
+- **Firma más rápida** (medido con `cargo test --release -p sign-application --test perf -- --ignored`):
+  un PDF con marca de agua pasa de ~49 a ~6 ms, 12 sellos en un PDF de 12 páginas de ~395 a
+  ~114 ms y un lote de 20 documentos de ~1,15 s a ~0,33 s.
+  - Leer un PDF ya no es cuadrático en el número de revisiones: la comprobación de la tabla xref
+    solo decodifica la tabla y su trailer (antes, hasta 1 MB por cada revisión).
+  - Fuentes, logo y marca de agua se decodifican, reescalan y comprimen una sola vez y se
+    reutilizan entre firmas, documentos y solicitudes.
+  - El logo se incrusta una sola vez por documento (`/StellaImageId`, como ya se hacía con las
+    fuentes): varios sellos en un PDF ya no repiten la imagen y el archivo pesa menos.
+  - Un solo análisis del PDF por solicitud (antes, dos).
+- **LTV con menos consultas de red**: los sellos de un mismo documento reutilizan la cadena y la
+  revocación obtenidas para el primero, y los certificados de emisor (AIA) y las CRL descargados
+  se reutilizan durante 10 minutos. El OCSP se pide siempre de nuevo, para que sea posterior a
+  cada firma.
 - Los PR `release-*` y `chore/back-merge-*` ya no construyen los instaladores (se construyeron en
   sus PR a `develop` y el tag los vuelve a construir): el PR de la 0.4.0 esperó por la compilación
   de macOS sin necesidad.

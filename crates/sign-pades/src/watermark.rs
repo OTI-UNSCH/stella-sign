@@ -6,11 +6,11 @@
 use lopdf::{Dictionary, Object, ObjectId, Stream};
 use sign_domain::{DomainError, Result};
 
-use crate::appearance::Image;
+use crate::appearance::{Image, deflate};
 use crate::document::{PdfDocument, num};
 use crate::objects::real;
 use crate::revision::{self, Revision};
-use crate::sign::xobject::{deflate, image_object, name};
+use crate::sign::xobject::{image_object, name};
 
 /// Resource names; the prefix avoids clashing with the page's own resources.
 const IMAGE_RES: &str = "StellaWm";
@@ -129,7 +129,7 @@ pub fn apply(pdf_bytes: &[u8], wm: &Watermark, pages: &[usize]) -> Result<Vec<u8
             .collect()
     };
     let mut rev = Revision::new(&pdf);
-    let image_id = image_object(&mut rev, &wm.image);
+    let image_id = image_object(&mut rev, &pdf, &wm.image);
     let mut gs = Dictionary::new();
     gs.set("Type", name("ExtGState"));
     let alpha = Object::Real(wm.opacity.clamp(0.0, 1.0) as f32);
@@ -203,8 +203,8 @@ mod tests {
         Image {
             width: 2,
             height: 4,
-            rgb: vec![0; 2 * 4 * 3],
-            alpha: Some(vec![128; 2 * 4]),
+            rgb: vec![0; 2 * 4 * 3].into(),
+            alpha: Some(vec![128; 2 * 4].into()),
         }
     }
 

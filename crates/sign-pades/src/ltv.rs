@@ -3,6 +3,7 @@
 use lopdf::{Dictionary, Object, Stream};
 use sign_domain::Result;
 use sign_x509::ParsedCert;
+use sign_x509::ocsp;
 use sign_x509::path::PathOutcome;
 
 use crate::document::PdfDocument;
@@ -24,6 +25,17 @@ fn push_unique(list: &mut Vec<Vec<u8>>, item: Vec<u8>) {
     if !list.contains(&item) {
         list.push(item);
     }
+}
+
+/// Revocation info for `cert` already gathered (for an earlier signature of the same document).
+fn already_collected(cert: &ParsedCert, issuer: &ParsedCert, out: &Dss) -> bool {
+    out.ocsps
+        .iter()
+        .any(|r| ocsp::parse_response(r, cert, issuer).is_ok())
+        || out
+            .crls
+            .iter()
+            .any(|c| ocsp::crl_status(c, cert, issuer).is_ok())
 }
 
 /// Collects chain and revocation for `leaf`; returns `false` if incomplete.
@@ -68,6 +80,10 @@ async fn collect(
         let Some(issuer) = chain.get(i + 1) else {
             continue;
         }; // the root is not revoked
+        if already_collected(cert, issuer, out) {
+            // Another signature of this document has the same chain: no second request.
+            continue;
+        }
         match validate::revocation(cert, issuer, existing, ctx).await {
             (_, Some(RevocationData::Ocsp(r))) => push_unique(&mut out.ocsps, r),
             (_, Some(RevocationData::Crl(c))) => push_unique(&mut out.crls, c),
@@ -107,6 +123,7 @@ pub async fn add_ltv(bytes: &[u8], ctx: &Context<'_>) -> Result<(Vec<u8>, LtvRep
             .certificates
             .iter()
             .chain(&existing.certs)
+            .chain(&new.certs)
             .filter_map(|c| ParsedCert::from_der(c).ok())
             .collect();
         let mut at = ctx.now;
