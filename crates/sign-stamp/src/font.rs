@@ -2,11 +2,9 @@
 //!
 //! Text is encoded as WinAnsi (cp1252): covers Spanish (á, ñ, ü, °, ¿, ¡…).
 
-use std::sync::Arc;
-
 use sha2::{Digest, Sha256};
 use sign_domain::{DomainError, Result};
-use sign_pades::EmbeddedFont;
+use sign_pades::{Blob, EmbeddedFont};
 use skrifa::instance::{LocationRef, Size};
 use skrifa::{FontRef, MetadataProvider, string::StringId};
 
@@ -63,7 +61,7 @@ const HIGH: [(char, u8); 27] = [
 #[derive(Clone)]
 pub struct Font {
     pub postscript_name: String,
-    data: Arc<Vec<u8>>,
+    data: Blob,
     id: String,
     /// 1/1000 em, codes 32..=255.
     widths: Vec<u16>,
@@ -150,7 +148,7 @@ impl Font {
             bbox,
             italic_angle,
             flags,
-            data: Arc::new(data),
+            data: Blob::new(data),
         })
     }
 

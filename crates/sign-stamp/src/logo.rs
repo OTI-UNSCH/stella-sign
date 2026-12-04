@@ -1,10 +1,18 @@
 //! Stamp logo: decoded PNG, downscaled and split into RGB + alpha for embedding.
 
+use std::sync::{Arc, Mutex};
+
 use sign_domain::{DomainError, Result};
 use sign_pades::Image;
 
 /// Embedded logo resolution: 6 px per point (like `_LOGO_HIRES`).
 const LOGO_HIRES: f64 = 6.0;
+
+/// Sizes of one logo kept ready to embed (a stamp and a watermark per page size, typically).
+const KEPT_SIZES: usize = 8;
+
+/// Images of one logo by pixel size.
+type Sizes = Arc<Mutex<Vec<((u32, u32), Image)>>>;
 
 /// Decoded logo (8-bit RGBA).
 #[derive(Debug, Clone)]
@@ -12,6 +20,9 @@ pub struct Logo {
     pub width: u32,
     pub height: u32,
     pub rgba: Vec<u8>,
+    /// Images already resampled, by pixel size; shared by clones, so each size is resampled and
+    /// compressed once.
+    images: Sizes,
 }
 
 impl Logo {
@@ -49,6 +60,7 @@ impl Logo {
             width: info.width,
             height: info.height,
             rgba,
+            images: Arc::default(),
         })
     }
 
@@ -87,13 +99,28 @@ impl Logo {
             width: w,
             height: h,
             rgba: out,
+            images: Arc::default(),
         }
     }
 
     /// Image to embed at `disp_w`×`disp_h` pt.
     pub fn to_image(&self, disp_w: f64, disp_h: f64) -> Image {
-        let img = self.resized((disp_w * LOGO_HIRES) as u32, (disp_h * LOGO_HIRES) as u32);
-        let rgb = img
+        let size = ((disp_w * LOGO_HIRES) as u32, (disp_h * LOGO_HIRES) as u32);
+        let mut kept = self.images.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((_, image)) = kept.iter().find(|(s, _)| *s == size) {
+            return image.clone();
+        }
+        let image = self.render(size);
+        if kept.len() == KEPT_SIZES {
+            kept.remove(0);
+        }
+        kept.push((size, image.clone()));
+        image
+    }
+
+    fn render(&self, (w, h): (u32, u32)) -> Image {
+        let img = self.resized(w, h);
+        let rgb: Vec<u8> = img
             .rgba
             .as_chunks::<4>()
             .0
@@ -105,8 +132,8 @@ impl Logo {
         Image {
             width: img.width,
             height: img.height,
-            rgb,
-            alpha,
+            rgb: rgb.into(),
+            alpha: alpha.map(Into::into),
         }
     }
 }

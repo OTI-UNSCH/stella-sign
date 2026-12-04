@@ -13,6 +13,6 @@ pub mod sign;
 pub mod validate;
 pub mod watermark;
 
-pub use appearance::{Appearance, EmbeddedFont, Image, StandardFont};
+pub use appearance::{Appearance, Blob, EmbeddedFont, Image, StandardFont};
 pub use document::{PageGeometry, PdfDocument, SignatureField};
 pub use sign::{SignatureSpec, SigningTime, sign_pdf};

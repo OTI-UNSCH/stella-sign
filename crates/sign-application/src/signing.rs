@@ -3,7 +3,7 @@
 //! Each placement is its own PAdES signature in its own incremental revision; earlier
 //! revisions (and earlier signatures) are never rewritten.
 
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock, Mutex};
 
 use sha2::{Digest, Sha256};
 use sign_domain::model::{AuditEntry, Caller, SignApproval};
@@ -214,6 +214,27 @@ pub struct SigningUseCases {
     pub config: SigningConfig,
 }
 
+/// PNGs kept decoded: the configured logo and watermark, and custom logos sent again and again.
+const KEPT_PNGS: usize = 16;
+
+/// Decodes `png` once per content: the decoded logo also keeps its resampled, compressed sizes,
+/// so the logo and the watermark are not decoded, resampled and deflated on every document.
+fn decoded(png: &[u8]) -> Result<Arc<Logo>> {
+    type Kept = Mutex<Vec<([u8; 32], Arc<Logo>)>>;
+    static DECODED: LazyLock<Kept> = LazyLock::new(Mutex::default);
+    let key: [u8; 32] = Sha256::digest(png).into();
+    let mut kept = DECODED.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, logo)) = kept.iter().find(|(k, _)| *k == key) {
+        return Ok(logo.clone());
+    }
+    let logo = Arc::new(Logo::from_png(png)?);
+    if kept.len() == KEPT_PNGS {
+        kept.remove(0);
+    }
+    kept.push((key, logo.clone()));
+    Ok(logo)
+}
+
 /// `{stem}[F].pdf`.
 fn signed_filename(filename: &str) -> String {
     let path = std::path::Path::new(filename);
@@ -342,7 +363,7 @@ impl SigningUseCases {
             check_options(&req.certificate_id, &req.stamp)?;
             self.authorize(ctx, &req.certificate_id)?;
             let pdf = PdfDocument::parse(&req.document)?;
-            self.resolve(&req.stamp, &pdf)?;
+            let placements = self.resolve(&req.stamp, &pdf)?;
             let ready = self
                 .open_signer(ctx, &req.certificate_id, &req.pin, &req.filename, 1)
                 .await;
@@ -350,7 +371,7 @@ impl SigningUseCases {
                 audit.cert_subject = r.leaf.subject_rfc4514();
                 audit.cert_serial = r.leaf.serial_hex();
             }
-            self.sign_with(ctx, &req, &ready?).await
+            self.sign_with(ctx, &req, pdf, placements, &ready?).await
         }
         .await;
         self.finish(audit, &result).await;
@@ -425,7 +446,9 @@ impl SigningUseCases {
             audit.cert_serial = ready.leaf.serial_hex();
             let result = async {
                 check_document(&one.document, self.config.max_document_bytes)?;
-                self.sign_with(ctx, &one, &ready).await
+                let pdf = PdfDocument::parse(&one.document)?;
+                let placements = self.resolve(&one.stamp, &pdf)?;
+                self.sign_with(ctx, &one, pdf, placements, &ready).await
             }
             .instrument(info_span!("batch_item", index, filename = %filename))
             .await;
@@ -553,15 +576,15 @@ impl SigningUseCases {
         Ok(ReadySigner { signer, leaf })
     }
 
-    /// Watermark, stamps, signatures and LTV for one document with an opened signer.
+    /// Watermark, stamps, signatures and LTV for one document (already parsed) with an opened signer.
     async fn sign_with(
         &self,
         ctx: &RequestContext,
         req: &SignRequest,
+        pdf: PdfDocument,
+        placements: Resolved,
         ready: &ReadySigner,
     ) -> Result<SignedDocument> {
-        let pdf = PdfDocument::parse(&req.document)?;
-        let placements = self.resolve(&req.stamp, &pdf)?;
         let pages: Vec<usize> = placements.iter().map(|(i, _)| i + 1).collect();
         let font = self.config.fonts.get(req.stamp.font.as_deref())?;
 
@@ -638,7 +661,7 @@ impl SigningUseCases {
             debug!("PDF ya firmado: se omite la marca de agua");
             return Ok(original());
         }
-        let logo = Logo::from_png(&config.png)?;
+        let logo = decoded(&config.png)?;
         let page = pdf.geometry(0);
         let (w, h) = watermark::display_size(
             (logo.width, logo.height),
@@ -657,13 +680,13 @@ impl SigningUseCases {
         Ok((out, true))
     }
 
-    fn logo_for(&self, req: &SignRequest) -> Result<Option<Logo>> {
+    fn logo_for(&self, req: &SignRequest) -> Result<Option<Arc<Logo>>> {
         match &req.stamp.logo {
             LogoChoice::None => Ok(None),
             // The client sent it: a bad PNG is its error.
-            LogoChoice::Custom(png) => Logo::from_png(png).map(Some),
+            LogoChoice::Custom(png) => decoded(png).map(Some),
             LogoChoice::Default => Ok(self.config.logo.as_ref().and_then(|png| {
-                Logo::from_png(png)
+                decoded(png)
                     .inspect_err(
                         |e| warn!(error = %e, "logo configurado inválido; se firma sin logo"),
                     )
@@ -705,7 +728,7 @@ impl SigningUseCases {
             font,
             font_size: req.stamp.font_size.unwrap_or(self.config.font_size),
             width: self.config.stamp_width,
-            logo: logo.as_ref(),
+            logo: logo.as_deref(),
         };
         let text = StampText {
             signer: leaf.common_name(),

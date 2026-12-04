@@ -53,7 +53,14 @@ fn check_xref_chain(bytes: &[u8], mut offset: usize) -> Result<()> {
             // xref stream: lopdf validates it while reading.
             return Ok(());
         }
-        let text = String::from_utf8_lossy(&section[..section.len().min(1 << 20)]);
+        // Only the table and its trailer: what follows is the next revision (images, signatures),
+        // and decoding it for every section made parsing quadratic in the number of revisions.
+        let section = &section[..section.len().min(1 << 20)];
+        let end = section
+            .windows(9)
+            .position(|w| w == b"startxref")
+            .map_or(section.len(), |p| p + 9);
+        let text = String::from_utf8_lossy(&section[..end]);
         let mut lines = text.lines().skip(1);
         let mut trailer_at = None;
         while let Some(line) = lines.next() {

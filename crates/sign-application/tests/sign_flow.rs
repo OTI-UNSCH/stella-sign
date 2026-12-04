@@ -262,6 +262,30 @@ async fn several_placements_in_one_request() {
 }
 
 #[tokio::test]
+async fn the_logo_is_embedded_once_for_every_stamp() {
+    let uc = signing(Arc::new(MemoryAudit::default()), None);
+    let mut req = request();
+    req.watermark = Some(false);
+    req.stamp.placements = (0..3)
+        .map(|_| Placement {
+            page: PageRef::First,
+            position: None,
+        })
+        .collect();
+    let doc = uc.sign(&client(&["*"]), req).await.unwrap();
+    let pdf = PdfDocument::parse(&doc.bytes).unwrap();
+    let logos = pdf
+        .doc
+        .objects
+        .values()
+        .filter(|o| o.as_stream().is_ok_and(|s| s.dict.has(b"StellaImageId")))
+        .count();
+    assert_eq!(logos, 1, "un solo XObject del logo para las tres firmas");
+    let sigs = validation().validate(&doc.bytes).await.unwrap();
+    assert!(sigs.len() == 3 && sigs.iter().all(|s| s.check.valid()));
+}
+
+#[tokio::test]
 async fn custom_logo_and_font_size() {
     let uc = signing(Arc::new(MemoryAudit::default()), None);
     let mut req = request();
