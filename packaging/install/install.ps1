@@ -96,14 +96,21 @@
     Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
   }
 
+  # The installer already waits for the agent; this covers an installer that could not start it.
   $health = 'http://127.0.0.1:8790/health'
+  $agentExe = Join-Path $env:LOCALAPPDATA 'Programs\stella-sign\stella-sign-agent.exe'
   $running = $false
-  foreach ($n in 1..10) {
-    try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 $health | Out-Null; $running = $true; break }
-    catch { Start-Sleep -Seconds 1 }
+  foreach ($n in 1..40) {
+    try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 1 $health | Out-Null; $running = $true; break }
+    catch {
+      if ($n -eq 6 -and -not (Get-Process stella-sign-agent -ErrorAction SilentlyContinue) -and (Test-Path $agentExe)) {
+        Start-Process -FilePath $agentExe -ArgumentList 'serve' -WindowStyle Hidden
+      }
+      Start-Sleep -Milliseconds 500
+    }
   }
   if ($running) { Ok "Agent $($latest.version) is running" $health }
-  else { Warn "The agent does not answer on $health yet: sign out and back in" }
+  else { Warn "The agent does not answer on $health yet: open it from $agentExe or sign out and back in" }
 
   Write-Host ''
   Write-Host '  Uninstall: ' -ForegroundColor DarkGray -NoNewline

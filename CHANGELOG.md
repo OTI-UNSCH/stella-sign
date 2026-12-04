@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-04
+
+Firma más rápida, canal beta para probar versiones antes de publicarlas y un instalador de
+Windows que deja el agente listo antes de terminar.
+
 ### Agregado
 
 - **Pre-releases** (`X.Y.Z-alpha.N`, `-beta.N`, `-rc.N`, SemVer §9): el tag publica la release de
@@ -30,6 +35,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
   revocación obtenidas para el primero, y los certificados de emisor (AIA) y las CRL descargados
   se reutilizan durante 10 minutos. El OCSP se pide siempre de nuevo, para que sea posterior a
   cada firma.
+- **Instalador de Windows**: inicia el agente y espera (hasta 30 s) a que responda en `/health`
+  antes de terminar, así la página que lo pidió lo detecta en cuanto el usuario vuelve. El primer
+  arranque de un `.exe` nuevo sin firmar puede tardar unos segundos mientras Defender lo analiza.
+- `install.ps1` comprueba `/health` cada medio segundo (hasta 20 s) y, si el agente no está
+  abierto, lo inicia él mismo en vez de pedir cerrar sesión.
 - Los PR `release-*` y `chore/back-merge-*` ya no construyen los instaladores (se construyeron en
   sus PR a `develop` y el tag los vuelve a construir): el PR de la 0.4.0 esperó por la compilación
   de macOS sin necesidad.
@@ -188,6 +198,7 @@ Primera versión del firmador digital PAdES de la UNSCH.
 - Documentación: README, guía de integración (`docs/integration.md`), contrato OpenAPI y
   cliente JavaScript (`clients/js/stella-sign.js`).
 
+[0.5.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.5.0
 [0.4.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.4.0
 [0.3.2]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.3.2
 [0.3.1]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.3.1
