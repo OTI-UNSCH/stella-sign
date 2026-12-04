@@ -5,6 +5,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+### Cambiado
+
+- **Instalador de Windows**: inicia el agente y espera (hasta 30 s) a que responda en `/health`
+  antes de terminar, así la página que lo pidió lo detecta en cuanto el usuario vuelve. El primer
+  arranque de un `.exe` nuevo sin firmar puede tardar unos segundos mientras Defender lo analiza.
+- `install.ps1` comprueba `/health` cada medio segundo (hasta 20 s) y, si el agente no está
+  abierto, lo inicia él mismo en vez de pedir cerrar sesión.
+
 ## [0.4.0] - 2026-12-01
 
 DNIe 3.0 en macOS y Linux. Incluye lo de la 0.3.2, que no llegó a publicarse.

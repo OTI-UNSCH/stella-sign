@@ -3,8 +3,10 @@
 ;   iscc /DAppVersion=0.2.0 /DBinDir=target\release /DConfigFile=dist\agent.toml /DOutDir=dist ^
 ;        packaging\windows\stella-sign-agent.iss
 ;
-; Instala en %LOCALAPPDATA%\Programs\stella-sign, arranca el agente al iniciar sesión (HKCU\...\Run)
-; y lo inicia al terminar. El DNIe necesita además el controlador de RENIEC instalado en la PC.
+; Instala en %LOCALAPPDATA%\Programs\stella-sign, arranca el agente al iniciar sesión (HKCU\...\Run),
+; lo inicia al terminar y espera a que responda en /health antes de cerrar, para que la página que
+; lo pidió lo detecte en cuanto el usuario vuelve. El DNIe necesita además el controlador de RENIEC
+; instalado en la PC.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -14,6 +16,9 @@
 #endif
 #ifndef ConfigFile
   #define ConfigFile "..\..\dist\agent.toml"
+#endif
+#ifndef AgentPort
+  #define AgentPort "8790"
 #endif
 #ifndef OutDir
   #define OutDir "..\..\dist"
@@ -50,9 +55,6 @@ Source: "{#ConfigFile}"; DestDir: "{app}"; DestName: "agent.toml"; Flags: ignore
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; \
   ValueName: "StellaSignAgent"; ValueData: """{app}\stella-sign-agent.exe"" serve"; Flags: uninsdeletevalue
 
-[Run]
-Filename: "{app}\stella-sign-agent.exe"; Parameters: "serve"; Flags: nowait runhidden
-
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM stella-sign-agent.exe"; Flags: runhidden; RunOnceId: "StopAgent"
 
@@ -65,4 +67,50 @@ begin
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM stella-sign-agent.exe', '', SW_HIDE,
     ewWaitUntilTerminated, Code);
   Result := '';
+end;
+
+function AgentAnswers(): Boolean;
+var
+  Http: Variant;
+begin
+  Result := False;
+  try
+    Http := CreateOleObject('WinHttp.WinHttpRequest.5.1');
+    Http.SetTimeouts(1000, 1000, 1000, 1000);
+    Http.Open('GET', 'http://127.0.0.1:{#AgentPort}/health', False);
+    Http.Send('');
+    Result := Http.Status = 200;
+  except
+    Result := False;
+  end;
+end;
+
+// Starts the agent and waits (up to 30 s) until it answers, so the web page finds it right away.
+// The first start of a new unsigned .exe can take seconds while Defender scans it.
+procedure StartAgent();
+var
+  Code, I: Integer;
+begin
+  WizardForm.StatusLabel.Caption := 'Iniciando el agente de firma...';
+  if not Exec(ExpandConstant('{app}\stella-sign-agent.exe'), 'serve', '', SW_HIDE, ewNoWait, Code) then
+  begin
+    Log('No se pudo iniciar el agente: ' + SysErrorMessage(Code));
+    Exit;
+  end;
+  for I := 1 to 60 do
+  begin
+    if AgentAnswers() then
+    begin
+      Log(Format('El agente responde en /health tras %d ms', [(I - 1) * 500]));
+      Exit;
+    end;
+    Sleep(500);
+  end;
+  Log('El agente no respondió en /health en 30 s');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+    StartAgent();
 end;
