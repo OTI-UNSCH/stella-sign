@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+### Cambiado
+
+- Solo existe la rama `main`: los cambios llegan por PR a `main` y la release es un PR
+  `release-X.Y.Z` seguido del tag (sin `develop` ni back-merge). `docs/agent.md` describe el flujo.
+
 ## [0.5.0] - 2026-12-04
 
 Firma más rápida, canal beta para probar versiones antes de publicarlas y un instalador de

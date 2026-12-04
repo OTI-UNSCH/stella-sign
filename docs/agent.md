@@ -334,15 +334,15 @@ can be published for testers, in this order:
 The installers the CI attaches to each PR (_Actions → run → Artifacts_) are still the quickest
 way to try a branch yourself.
 
-**Steps** (repository branch flow, the same one used for 0.1.0 and 0.2.0):
+**Steps** (only `main`: every change reaches it through a PR, there is no `develop`):
 
-1. Merge the feature PRs into `develop`.
-2. Branch `release-X.Y.Z` from `develop`: version in `Cargo.toml` (and `cargo check` to update
+1. Merge the feature PRs into `main` (their CI runs on Linux, macOS and Windows).
+2. Branch `release-X.Y.Z` from `main`: version in `Cargo.toml` (and `cargo check` to update
    `Cargo.lock`), `docs/openapi.yaml` and a new section in `CHANGELOG.md`. PR to `main` titled
-   `release: X.Y.Z`.
-3. When the CI is green, merge it, then tag `main`. On a `release-*` PR the CI runs on Linux
-   only (about 2 minutes): the code was already checked on the three systems in the PRs to
-   `develop`, and macOS runners can wait in the queue for a long time.
+   `release: X.Y.Z`. Its CI runs on Linux only (about 2 minutes): the code was already checked
+   on the three systems in the feature PRs, and macOS runners can wait in the queue for a long
+   time.
+3. When the CI is green, merge it, then tag `main`:
 
    ```bash
    git switch main && git pull
@@ -350,20 +350,10 @@ way to try a branch yourself.
    ```
 
    The tag must match the version in `Cargo.toml`, otherwise the CI fails.
-4. Back-merge: PR `chore/back-merge-X.Y.Z` from `main` to `develop`. It does not need to wait
-   for the tag's build; its CI also runs on Linux only.
+4. Delete the `release-X.Y.Z` branch (GitHub offers it after the merge).
 
-**Pre-release** (no PR to `main`, no back-merge):
-
-1. Branch `release-X.Y.Z-beta.N` from `develop`: version `X.Y.Z-beta.N` in `Cargo.toml`,
-   `Cargo.lock`, `docs/openapi.yaml` and a `CHANGELOG.md` section. PR to `develop` titled
-   `release: X.Y.Z-beta.N` (Linux-only CI).
-2. Merge it and tag `develop`:
-
-   ```bash
-   git switch develop && git pull
-   git tag -a vX.Y.Z-beta.N -m "stella-sign X.Y.Z-beta.N" && git push origin vX.Y.Z-beta.N
-   ```
+**Pre-release**: the same steps with version `X.Y.Z-beta.N` (branch `release-X.Y.Z-beta.N`,
+PR titled `release: X.Y.Z-beta.N`, tag `vX.Y.Z-beta.N`). It only reaches the beta channel.
 
 The final `release-X.Y.Z` then sets the version to `X.Y.Z` as usual.
 

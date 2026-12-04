@@ -30,9 +30,9 @@ env:
 jobs:
   build:
     name: ${{ matrix.name }}
-    # Release and back-merge PRs carry changes whose installers were already built in their PRs
-    # to develop; the tag builds them again.
-    if: ${{ !(startsWith(github.head_ref, 'release-') || startsWith(github.head_ref, 'chore/back-merge-')) }}
+    # Release PRs carry changes whose installers were already built in their own PRs; the tag
+    # builds them again.
+    if: ${{ !startsWith(github.head_ref, 'release-') }}
     strategy:
       fail-fast: false
       matrix:
@@ -85,7 +85,7 @@ jobs:
   # Runs the one-line installer and uninstaller on clean machines against the published version (R2_PUBLIC_URL).
   install-scripts:
     name: install script (${{ matrix.os }}, ${{ matrix.channel }})
-    if: github.event_name == 'pull_request' && !(startsWith(github.head_ref, 'release-') || startsWith(github.head_ref, 'chore/back-merge-'))
+    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release-')
     strategy:
       fail-fast: false
       matrix:
