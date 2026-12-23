@@ -51,6 +51,12 @@ pub trait CertificateStore: Send + Sync {
     /// Signing certificates; `can` filters DNIe certificates by DNI/CAN where applicable.
     fn list<'a>(&'a self, can: &'a str) -> BoxFuture<'a, Result<Vec<CertificateInfo>>>;
 
+    /// Messages for the user about certificates this source sees but cannot use
+    /// (Windows: installed in the machine store instead of the user's).
+    fn notices(&self) -> BoxFuture<'_, Vec<String>> {
+        Box::pin(async { Vec::new() })
+    }
+
     /// Certificate by id; `Ok(None)` = this source doesn't know the id.
     fn find<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<CertificateDer>>>;
 

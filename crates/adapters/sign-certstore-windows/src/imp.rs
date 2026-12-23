@@ -27,6 +27,35 @@ impl WindowsStore {
             .filter_map(|der| ParsedCert::from_der(der).ok())
             .collect())
     }
+
+    /// Signing certificates with a private key in "Equipo local" that are not also in the user's store.
+    fn machine_only() -> Result<Vec<ParsedCert>> {
+        let user = Store::open_my()?.certificates();
+        Ok(Store::open_machine_my()?
+            .certificates_with_key()
+            .into_iter()
+            .filter(|der| !user.contains(der))
+            .filter_map(|der| ParsedCert::from_der(&der).ok())
+            .collect())
+    }
+}
+
+fn common_name(cert: &ParsedCert) -> String {
+    cert.subject_attr(sign_x509::name::OID_CN)
+        .unwrap_or_else(|| "<sin CN>".into())
+}
+
+fn machine_notice(names: &[String]) -> Option<String> {
+    let first = names.first()?;
+    let what = match names.len() {
+        1 => format!("El certificado «{first}» está instalado"),
+        n => format!("Hay {n} certificados de firma (entre ellos «{first}») instalados"),
+    };
+    Some(format!(
+        "{what} en el almacén «Equipo local» de Windows, y el agente solo usa los del almacén \
+         «Usuario actual». Vuelve a importar el archivo .pfx (doble clic) eligiendo «Usuario \
+         actual» y pulsa Actualizar."
+    ))
 }
 
 /// Like 1.x: accepts the id, the serial number (hex) or the CN.
@@ -61,11 +90,7 @@ impl CertificateStore for WindowsStore {
                     continue;
                 }
                 if !filters::is_signature_cert(&cert) {
-                    info!(
-                        "[SIG skip] no es cert de firma: {}",
-                        cert.subject_attr(sign_x509::name::OID_CN)
-                            .unwrap_or_else(|| "<sin CN>".into())
-                    );
+                    info!("[SIG skip] no es cert de firma: {}", common_name(&cert));
                     sig_skip += 1;
                     continue;
                 }
@@ -78,6 +103,36 @@ impl CertificateStore for WindowsStore {
             }
             info!("Filtrado: {tsl_skip} rechazados TSL, {sig_skip} rechazados tipo de firma");
             Ok(out)
+        })
+    }
+
+    fn notices(&self) -> BoxFuture<'_, Vec<String>> {
+        Box::pin(async move {
+            let certs = match blocking(Self::machine_only).await {
+                Ok(certs) => certs,
+                Err(e) => {
+                    info!("Almacén MY del equipo no disponible ({e})");
+                    return Vec::new();
+                }
+            };
+            let trusted = self.trust.trusted_issuers().await;
+            let now = self.clock.now_unix();
+            let names: Vec<String> = certs
+                .iter()
+                .filter(|c| {
+                    c.is_valid_at(now)
+                        && tsl::issued_by_trusted(c, &trusted)
+                        && filters::is_signature_cert(c)
+                })
+                .map(common_name)
+                .collect();
+            if !names.is_empty() {
+                info!(
+                    "{} certificados de firma solo en el almacén del equipo: {names:?}",
+                    names.len()
+                );
+            }
+            machine_notice(&names).into_iter().collect()
         })
     }
 
@@ -176,5 +231,23 @@ impl Signer for WindowsSigner {
             })
             .await
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::machine_notice;
+
+    #[test]
+    fn machine_notice_names_the_certificate() {
+        assert_eq!(machine_notice(&[]), None);
+        let one = machine_notice(&["ANA PÉREZ".into()]).unwrap();
+        assert!(
+            one.starts_with(
+                "El certificado «ANA PÉREZ» está instalado en el almacén «Equipo local»"
+            )
+        );
+        let two = machine_notice(&["A".into(), "B".into()]).unwrap();
+        assert!(two.starts_with("Hay 2 certificados de firma (entre ellos «A»)"));
     }
 }

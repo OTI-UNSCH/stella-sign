@@ -5,6 +5,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+### Agregado
+
+- Windows: si hay certificados de firma (con clave privada) instalados en el almacén «Equipo
+  local» y no en «Usuario actual», `/v1/certificates` lo avisa en `X-Certificate-Notice` con el
+  nombre del certificado y cómo reimportarlo. Antes la lista salía vacía sin explicación.
+
+### Corregido
+
+- PDF con una línea en blanco dentro de la tabla xref (p. ej. antes de `trailer`) se rechazaban
+  con «tabla xref dañada (subsección inválida: "")»; ahora se aceptan como hacen los lectores.
+
 ### Cambiado
 
 - Solo existe la rama `main`: los cambios llegan por PR a `main` y la release es un PR
