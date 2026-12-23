@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-23
+
+La confirmación de firma en Windows ya no queda escondida detrás del navegador.
+
 ### Corregido
 
 - Windows: la ventana «Firma digital — confirmar» se abría detrás del navegador (el agente corre en
@@ -225,6 +229,7 @@ Primera versión del firmador digital PAdES de la UNSCH.
 - Documentación: README, guía de integración (`docs/integration.md`), contrato OpenAPI y
   cliente JavaScript (`clients/js/stella-sign.js`).
 
+[0.5.2]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.5.2
 [0.5.1]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.5.1
 [0.5.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.5.0
 [0.4.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.4.0
