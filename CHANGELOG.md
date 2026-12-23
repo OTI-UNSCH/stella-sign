@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-23
+
+Firma PDF que antes se rechazaban por una línea en blanco en la tabla xref, y explica por qué no
+aparece un certificado instalado en el almacén del equipo.
+
 ### Agregado
 
 - Windows: si hay certificados de firma (con clave privada) instalados en el almacén «Equipo
@@ -214,6 +219,7 @@ Primera versión del firmador digital PAdES de la UNSCH.
 - Documentación: README, guía de integración (`docs/integration.md`), contrato OpenAPI y
   cliente JavaScript (`clients/js/stella-sign.js`).
 
+[0.5.1]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.5.1
 [0.5.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.5.0
 [0.4.0]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.4.0
 [0.3.2]: https://github.com/OTI-UNSCH/stella-sign/releases/tag/v0.3.2
