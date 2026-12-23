@@ -37,12 +37,27 @@ fn command(text: &str) -> Option<Command> {
         c.args(["-e", "end run"]).arg(text).arg(TITLE);
         Some(c)
     } else if cfg!(windows) {
+        // The agent runs in the background, so Windows' foreground lock left the dialog behind the
+        // browser (the never-shown TopMost owner had no effect): the request timed out unanswered.
+        // Now the owner is shown (invisible, topmost) and takes focus with the same ALT trick as
+        // the PIN dialog, so the message box opens on top and focused.
         let mut c = Command::new("powershell");
         c.args(["-NoProfile", "-NonInteractive", "-Command"]).arg(
             "Add-Type -AssemblyName System.Windows.Forms; \
-             $f = New-Object System.Windows.Forms.Form -Property @{TopMost = $true}; \
-             $r = [System.Windows.Forms.MessageBox]::Show($f, $env:STELLA_MSG, $env:STELLA_TITLE, 'OKCancel', 'Warning'); \
-             if ($r -eq 'OK') { 'Firmar' } else { exit 1 }",
+             Add-Type -Namespace Stella -Name Focus -MemberDefinition '\
+               [DllImport(\"user32.dll\")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e); \
+               [DllImport(\"user32.dll\")] public static extern bool SetForegroundWindow(IntPtr h);'; \
+             $f = New-Object System.Windows.Forms.Form -Property @{TopMost = $true; Text = $env:STELLA_TITLE; \
+               Opacity = 0; StartPosition = 'CenterScreen'; Size = New-Object System.Drawing.Size(1, 1); \
+               FormBorderStyle = 'None'}; \
+             $f.Add_Shown({ \
+               [Stella.Focus]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); \
+               [Stella.Focus]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero); \
+               [void][Stella.Focus]::SetForegroundWindow($f.Handle); \
+               $f.Tag = [System.Windows.Forms.MessageBox]::Show($f, $env:STELLA_MSG, $env:STELLA_TITLE, 'OKCancel', 'Warning'); \
+               $f.Close() }); \
+             [void]$f.ShowDialog(); \
+             if ($f.Tag -eq 'OK') { 'Firmar' } else { exit 1 }",
         );
         #[cfg(windows)]
         c.creation_flags(0x0800_0000); // CREATE_NO_WINDOW

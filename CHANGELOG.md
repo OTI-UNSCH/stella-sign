@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+### Corregido
+
+- Windows: la ventana «Firma digital — confirmar» se abría detrás del navegador (el agente corre en
+  segundo plano y Windows no le deja tomar el foco), así que nadie la respondía y la firma fallaba
+  a los 75 s con «La confirmación no respondió». Ahora se abre encima de todo y con el foco.
+
 ## [0.5.1] - 2026-12-23
 
 Firma PDF que antes se rechazaban por una línea en blanco en la tabla xref, y explica por qué no
