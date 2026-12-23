@@ -43,8 +43,51 @@ impl Store {
         Ok(Self(h))
     }
 
+    /// The machine's "MY" store ("Equipo local"), read-only: the agent does not sign with it.
+    pub fn open_machine_my() -> Result<Self> {
+        let name = wide("MY");
+        // SAFETY: `name` is NUL-terminated and lives for the whole call.
+        let h = unsafe {
+            wc::CertOpenStore(
+                wc::CERT_STORE_PROV_SYSTEM_W,
+                0,
+                0,
+                wc::CERT_SYSTEM_STORE_LOCAL_MACHINE
+                    | wc::CERT_STORE_READONLY_FLAG
+                    | wc::CERT_STORE_OPEN_EXISTING_FLAG,
+                name.as_ptr().cast(),
+            )
+        };
+        if h.is_null() {
+            return Err(DomainError::internal(
+                "No se pudo abrir el almacén de certificados MY del equipo",
+            ));
+        }
+        Ok(Self(h))
+    }
+
     /// DER of every certificate in the store.
     pub fn certificates(&self) -> Vec<Vec<u8>> {
+        self.collect(|_| true)
+    }
+
+    /// DER of the certificates that have a private key associated.
+    pub fn certificates_with_key(&self) -> Vec<Vec<u8>> {
+        self.collect(|ctx| {
+            let mut size = 0u32;
+            // SAFETY: `ctx` is a live context; a null buffer only queries the property's size.
+            unsafe {
+                wc::CertGetCertificateContextProperty(
+                    ctx,
+                    wc::CERT_KEY_PROV_INFO_PROP_ID,
+                    std::ptr::null_mut(),
+                    &mut size,
+                ) != 0
+            }
+        })
+    }
+
+    fn collect(&self, keep: impl Fn(*const wc::CERT_CONTEXT) -> bool) -> Vec<Vec<u8>> {
         let mut out = Vec::new();
         let mut prev: *const wc::CERT_CONTEXT = null();
         loop {
@@ -55,7 +98,7 @@ impl Store {
             }
             // SAFETY: context valid until the next enumeration.
             let c = unsafe { &*ctx };
-            if !c.pbCertEncoded.is_null() && c.cbCertEncoded > 0 {
+            if !c.pbCertEncoded.is_null() && c.cbCertEncoded > 0 && keep(ctx) {
                 // SAFETY: the buffer has `cbCertEncoded` bytes.
                 out.push(
                     unsafe {

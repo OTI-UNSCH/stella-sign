@@ -61,7 +61,7 @@ fn check_xref_chain(bytes: &[u8], mut offset: usize) -> Result<()> {
             .position(|w| w == b"startxref")
             .map_or(section.len(), |p| p + 9);
         let text = String::from_utf8_lossy(&section[..end]);
-        let mut lines = text.lines().skip(1);
+        let mut lines = text.lines().skip(1).filter(|l| !l.trim().is_empty());
         let mut trailer_at = None;
         while let Some(line) = lines.next() {
             let line = line.trim();
@@ -329,5 +329,24 @@ impl PdfDocument {
                     .cloned(),
             })
             .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::check_xref_chain;
+
+    #[test]
+    fn xref_table_tolerates_blank_line_before_trailer() {
+        let obj = b"1 0 obj\n<<>>\nendobj\n";
+        let mut pdf = b"%PDF-1.6\n".to_vec();
+        let off = pdf.len();
+        pdf.extend_from_slice(obj);
+        let xref = pdf.len();
+        pdf.extend_from_slice(
+            format!("xref\n0 2\n0000000000 65535 f \n{off:010} 00000 n \n\ntrailer\n<</Size 2>>\nstartxref\n{xref}\n%%EOF\n")
+                .as_bytes(),
+        );
+        assert!(check_xref_chain(&pdf, xref).is_ok());
     }
 }

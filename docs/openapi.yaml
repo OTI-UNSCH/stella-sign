@@ -64,8 +64,10 @@ paths:
           headers:
             X-Certificate-Notice:
               description: >
-                Una por cada tarjeta presente que no se puede usar (p. ej. DNIe 3.0 en macOS o
-                Linux): mensaje para el usuario, codificado como encodeURIComponent.
+                Una por cada tarjeta o certificado presente que no se puede usar (p. ej. DNIe 3.0
+                en macOS o Linux, o en Windows certificados de firma instalados en el almacén
+                «Equipo local» en vez de «Usuario actual»): mensaje para el usuario, codificado
+                como encodeURIComponent.
               schema: { type: string }
           content:
             application/json:

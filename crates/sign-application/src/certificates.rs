@@ -44,6 +44,7 @@ impl CertificateUseCases {
                 ),
                 Err(e) => return Err(e),
             }
+            out.notices.extend(store.notices().await);
         }
         info!("Encontrados {} certificados", out.certificates.len());
         Ok(out)
